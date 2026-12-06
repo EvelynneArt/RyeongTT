@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<!-- 排单表 v1.7.11：累计预存与工作台入口修复；保留原有存储结构 -->
+<!-- 排单表 v1.7.12：近期排单与预存菜单修复；恢复日历热度 -->
 <html lang="zh-CN">
-<!-- 构建版本 v1.7.11 · 2026-12-06 -->
+<!-- 构建版本 v1.7.12 · 2026-12-06 -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Ryeong 工作台">
 <meta name="format-detection" content="telephone=no,email=no,address=no">
 <meta name="screen-orientation" content="portrait">
-<title>Ryeong 工作台 v1.7.11</title>
+<title>Ryeong 工作台 v1.7.12</title>
 <style>
 
 /* ===== 原样式区块 1 ===== */
@@ -997,8 +997,7 @@ body.multi-select-on .bottom-nav, body.multi-select-on nav.bottom-nav{ z-index: 
 .wheel-picker{
   position: relative; overflow: hidden;
   border-radius: var(--radius-md);
-  background: linear-gradient(to bottom, var(--input-bg), var(--pink-50), var(--input-bg));
-  border: 1.5px solid var(--pink-100);
+  background: linear-gradient(to bottom, var(--input-bg), var(--pink-50), var(--input-bg));  border: 1.5px solid var(--pink-100);
 }
 .wheel-picker::before, .wheel-picker::after{
   content: ""; position: absolute; left: 0; right: 0; height: 24px;
@@ -1997,8 +1996,7 @@ body.multi-select-on #view-schedule .swipe-actions{display:none !important;}
 
 .order-note-row{display:flex;align-items:stretch;gap:8px;width:100%;}
 .order-note-row textarea{flex:1;min-width:0;box-sizing:border-box;}
-.order-note-row .copy-note-btn{flex:0 0 auto;align-self:stretch;border:1px solid color-mix(in srgb,var(--pink-200) 90%,transparent)!important;border-radius:14px!important;outline:none!important;box-shadow:none!important;}
-.amount-qty-row{align-items:center;gap:14px;}
+.order-note-row .copy-note-btn{flex:0 0 auto;align-self:stretch;border:1px solid color-mix(in srgb,var(--pink-200) 90%,transparent)!important;border-radius:14px!important;outline:none!important;box-shadow:none!important;}.amount-qty-row{align-items:center;gap:14px;}
 .amount-group{flex:1;min-width:0;}
 .amount-group input#price{width:100%;box-sizing:border-box;}
 .wheel-picker.small{flex:0 0 88px;width:88px;box-sizing:border-box;border:1px solid color-mix(in srgb,var(--pink-200) 90%,transparent)!important;border-radius:16px!important;outline:none!important;box-shadow:none!important;}
@@ -2997,8 +2995,7 @@ html:not([data-theme-default="1"]) .nav-order-btn{
   </header>
 
   <div class="view-container">
-    <div class="view active" id="view-workspace">
-      <div class="unpriced-banner" id="unpricedBanner" onclick="filterUnpriced()">
+    <div class="view active" id="view-workspace">      <div class="unpriced-banner" id="unpricedBanner" onclick="filterUnpriced()">
         <span class="u-emoji"><svg class="line-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10.3 4.3-8 14A1.8 1.8 0 0 0 3.9 21h16.2a1.8 1.8 0 0 0 1.6-2.7l-8-14a1.9 1.9 0 0 0-3.4 0Z"/><path d="M12 9v5m0 3h.01"/></svg></span>
         <span id="unpricedText">有 0 个订单还没填价格</span>
         <span class="u-action">去看看 →</span>
@@ -3032,10 +3029,8 @@ html:not([data-theme-default="1"]) .nav-order-btn{
       </div>
 
       <div class="section-title recent-orders-title" id="recentOrdersTitle">
-        <button type="button" class="recent-collapse-btn" id="recentCollapseBtn" aria-label="折叠近期排单" aria-expanded="true" onclick="toggleRecentOrders()"><span id="recentCollapseIcon">⌄</span></button>
-        <span class="recent-title-text">近期截止（三天内）</span>
+        <span class="recent-title-text">近期排单</span>
         <span class="recent-order-count" id="recentOrderCount">0</span>
-        <button type="button" class="recent-range-btn" aria-label="选择近期排单日期范围" title="选择日期范围" onclick="openRecentRangeModal()">›</button>
       </div>
       <div class="order-list" id="orderList">
         <div class="order-empty empty-state"><span class="empty-emoji"><svg class="line-icon" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4c-8 0-14 3-14 10a6 6 0 0 0 6 6c7 0 10-6 8-16Z"/><path d="M4 21c3-6 7-9 13-13"/></svg></span><strong>这里还很安静</strong><span class="empty-copy">添加第一笔订单，今天的安排就从这里开始</span><button type="button" class="empty-cta" onclick="openForm()">添加订单</button></div>
@@ -3370,20 +3365,6 @@ html:not([data-theme-default="1"]) .nav-order-btn{
     <div class="modal-actions" style="margin-top:0;">
       <button class="btn-cancel" id="confirmCancel">取消</button>
       <button class="btn-save" id="confirmOk">确定</button>
-    </div>
-  </div>
-</div>
-
-<div class="modal center" id="recentRangeModal">
-  <div class="modal-content">
-    <div class="confirm-text" style="margin-bottom:14px;">近期排单显示范围</div>
-    <div class="range-pick-list">
-      <button type="button" class="range-pick-btn" data-days="7" onclick="setRecentRange(7)">近7天</button>
-      <button type="button" class="range-pick-btn" data-days="15" onclick="setRecentRange(15)">近15天</button>
-      <button type="button" class="range-pick-btn" data-days="30" onclick="setRecentRange(30)">近一个月</button>
-    </div>
-    <div class="modal-actions" style="margin-top:14px;">
-      <button class="btn-cancel" onclick="closeRecentRangeModal()">取消</button>
     </div>
   </div>
 </div>
@@ -4013,8 +3994,7 @@ function buildThemeCSS(vars) {
   merged['amber'] = merged['pink-600'];
 
   var lines = THEME_VAR_KEYS.map(function(k){ return '--' + k + ': ' + (merged[k] || DEFAULT_THEME_VARS[k] || '') + ';'; });
-  lines.push('--theme-shadow: ' + mkAlpha(primary, dark ? .30 : .18) + ';');
-  lines.push('--theme-shadow-soft: ' + mkAlpha(primary, dark ? .20 : .11) + ';');
+  lines.push('--theme-shadow: ' + mkAlpha(primary, dark ? .30 : .18) + ';');  lines.push('--theme-shadow-soft: ' + mkAlpha(primary, dark ? .20 : .11) + ';');
   lines.push('--shadow-sm: 0 2px 8px ' + mkAlpha(primary, dark ? .16 : .06) + ';');
   lines.push('--shadow-md: 0 6px 20px ' + mkAlpha(primary, dark ? .22 : .10) + ';');
   lines.push('--shadow-lg: 0 12px 32px ' + mkAlpha(primary, dark ? .30 : .16) + ';');
@@ -5013,8 +4993,7 @@ function markDoneFromDeadline(e, id) {
   if (remain > 0) o.outputRecords.push({ date: todayKey(), qty: remain });
   syncOutputStatus(o);
   saveData();
-  refreshAll();
-  toast('已标记出图 ✓');
+  refreshAll();  toast('已标记出图 ✓');
   vibrate(15);
 }
 
@@ -5325,30 +5304,18 @@ function updateStats() {
   if (p) p.textContent = pendingQty;
 }
 
-let recentOrdersRangeDays = parseInt(localStorage.getItem('recentOrdersRangeDays'), 10) || 7;
-let recentOrdersCollapsed = false;
-function toggleRecentOrders(){
-  recentOrdersCollapsed=!recentOrdersCollapsed;
-  const box=$('orderList'),btn=$('recentCollapseBtn'),icon=$('recentCollapseIcon');
-  if(box)box.style.display=recentOrdersCollapsed?'none':'';
-  if(btn){btn.setAttribute('aria-expanded',recentOrdersCollapsed?'false':'true');btn.setAttribute('aria-label',recentOrdersCollapsed?'展开近期排单':'折叠近期排单');}
-  if(icon)icon.textContent=recentOrdersCollapsed?'›':'⌄';
-}
-function openRecentRangeModal(){const m=$('recentRangeModal');if(!m)return;Array.prototype.forEach.call(m.querySelectorAll('.range-pick-btn'),function(b){b.classList.toggle('active',parseInt(b.dataset.days,10)===recentOrdersRangeDays);});m.classList.add('show');document.body.classList.add('lock');}
-function closeRecentRangeModal(){const m=$('recentRangeModal');if(m)m.classList.remove('show');if(!document.querySelector('.modal.show'))document.body.classList.remove('lock');}
-function setRecentRange(days){recentOrdersRangeDays=days;try{localStorage.setItem('recentOrdersRangeDays',String(days));}catch(e){}closeRecentRangeModal();renderRecentOrders();}
+/* 保留旧版日期范围偏好键的兼容读取；当前近期排单固定为近7天，不再使用该偏好。 */
+try { localStorage.getItem('recentOrdersRangeDays'); } catch(e) {}
 function renderRecentOrders(){
  const box=$('orderList');if(!box)return;
- const today=new Date();today.setHours(0,0,0,0);const startDate=new Date(today);startDate.setDate(startDate.getDate()-(recentOrdersRangeDays-1));
+ const today=new Date();today.setHours(0,0,0,0);
+ const startDate=new Date(today);startDate.setDate(startDate.getDate()-6);
  const startStr=dateKey(startDate),todayStr=dateKey(today);
  let list=orders.slice().sort(function(a,b){return String(b.orderDate||b.createdAt||'').localeCompare(String(a.orderDate||a.createdAt||''));});
  list=list.filter(function(o){const d=o.orderDate||'';return d&&d>=startStr&&d<=todayStr;});
  const count=$('recentOrderCount');if(count)count.textContent=String(list.length);
- box.style.display=recentOrdersCollapsed?'none':'';
- const btn=$('recentCollapseBtn'),icon=$('recentCollapseIcon');
- if(btn){btn.setAttribute('aria-expanded',recentOrdersCollapsed?'false':'true');btn.setAttribute('aria-label',recentOrdersCollapsed?'展开近期排单':'折叠近期排单');}
- if(icon)icon.textContent=recentOrdersCollapsed?'›':'⌄';
- if(!list.length){box.innerHTML='<div class="order-empty empty-state"><span class="empty-emoji">' + lineIcon('leaf',30) + '</span><strong>这段时间还没有新订单</strong><span class="empty-copy">可以调整时间范围，或添加一笔新订单</span><button type="button" class="empty-cta" onclick="openForm()">添加订单</button></div>';return;}
+ box.style.display='';
+ if(!list.length){box.innerHTML='<div class="order-empty empty-state"><span class="empty-emoji">' + lineIcon('leaf',30) + '</span><strong>近7天还没有新订单</strong><span class="empty-copy">添加一笔新订单后，会显示在这里</span><button type="button" class="empty-cta" onclick="openForm()">添加订单</button></div>';return;}
  box.innerHTML=list.map(function(o){return buildOrderCard(o);}).join('');
 }
 
@@ -6025,8 +5992,7 @@ function renderCalendar() {
   orders.forEach(function(o){
     const qty=Math.max(1,parseInt(o.quantity,10)||1);
     if(scheduleSortKey==='orderDate'){
-      /* 排单排列：角标代表当天创建的订单总数（张数），完成状态不影响角标。 */
-      const ds=o.orderDate||'';
+      /* 排单排列：角标代表当天创建的订单总数（张数），完成状态不影响角标。 */      const ds=o.orderDate||'';
       if(ds)countMap[ds]=(countMap[ds]||0)+qty;
       return;
     }
@@ -7025,8 +6991,7 @@ function getCumulativePrepayTotal() {
       return;
     }
     if(l.type!=='refund') return;
-    var refund=(l.refundAmount!=null && l.refundAmount!=='' && Number.isFinite(Number(l.refundAmount))) ? Math.abs(Number(l.refundAmount)) : Math.abs(Number(l.amount)||0);
-    if(refund<=0) return;
+    var refund=(l.refundAmount!=null && l.refundAmount!=='' && Number.isFinite(Number(l.refundAmount))) ? Math.abs(Number(l.refundAmount)) : Math.abs(Number(l.amount)||0);    if(refund<=0) return;
     var key=l.id!=null&&String(l.id)!=='' ? 'id:'+String(l.id) : 'legacy:'+[String(l.clientId||''),String(l.createdAt||''),String(l.refundAmount!=null?l.refundAmount:l.amount),String(l.note||'')].join('|');
     if(seenRefunds[key]) return;
     seenRefunds[key]=true;
@@ -7088,11 +7053,13 @@ function renderPrepay() {
         const dateText = date.getMonth() + 1 + '/' + date.getDate();
         const counted = l.countInIncome !== false;
         const actions = isRecharge && !a.refunded
-          ? '<div class="prepay-record-actions">' +
-            '<button type="button" class="prepay-record-edit-btn" aria-label="修改这笔充值" title="修改这笔充值" onclick="editPrepayment(\'' + escapeHtml(l.id) + '\')">' + lineIcon('edit',16) + '</button>' +
-            (window.canRevokeLatestRecharge && window.canRevokeLatestRecharge(l) ? '<button type="button" class="prepay-record-secondary-btn danger" onclick="revokeLatestRecharge(\'' + escapeHtml(l.id) + '\')" title="撤销这笔充值">撤销</button>' : '') +
-            '<button type="button" class="record-count-toggle' + (counted ? '' : ' off') + '" onclick="togglePrepayRecordCountInIncome(\'' + escapeHtml(l.id) + '\')" title="只切换这一笔预存是否计入本月收入">' + (counted ? '计入本月' : '不计入本月') + '</button>' +
-            '</div>'
+          ? '<div class="prepay-record-actions"><div class="prepay-more-wrap prepay-record-more-wrap">' +
+            '<button type="button" class="prepay-more-btn prepay-record-more-btn" aria-label="这笔充值的更多操作" title="更多操作" aria-haspopup="true" aria-expanded="false" onclick="togglePrepayMore(this,event)">' + lineIcon('edit',16) + '</button>' +
+            '<div class="prepay-more-menu prepay-record-more-menu" hidden>' +
+            '<button type="button" onclick="closePrepayMore(this);editPrepayment(\'' + escapeHtml(l.id) + '\')">修改</button>' +
+            (window.canRevokeLatestRecharge && window.canRevokeLatestRecharge(l) ? '<button type="button" class="danger" onclick="closePrepayMore(this);revokeLatestRecharge(\'' + escapeHtml(l.id) + '\')">撤销</button>' : '') +
+            '<button type="button" class="record-count-toggle' + (counted ? '' : ' off') + '" onclick="closePrepayMore(this);togglePrepayRecordCountInIncome(\'' + escapeHtml(l.id) + '\')" title="只切换这一笔预存是否计入本月收入">' + (counted ? '计入本月' : '不计入本月') + '</button>' +
+            '</div></div></div>'
           : '';
         const rechargeDetail = isRecharge
           ? '<span class="pl-recharge-detail">实收 ¥' + (Number(l.paidAmount != null ? l.paidAmount : l.amount) || 0).toFixed(2) + ' · 赠送 ¥' + (Number(l.giftAmount) || 0).toFixed(2) + '</span>'
@@ -8023,8 +7990,7 @@ function checkBackupReminder(){
     '</div>';
   }
   // 主题列表必须独立渲染在可滚动区域内；预设主题永远来自三组固定数组。
-  function getPresetThemeGroups(){
-    return [
+  function getPresetThemeGroups(){    return [
       {key:'morandi',label:'莫兰迪',list:MORANDI_THEMES},
       {key:'pastel',label:'浅色系',list:PASTEL_THEMES},
       {key:'dark',label:'深色系',list:DARK_THEMES}
@@ -9023,8 +8989,7 @@ function applySnapshotTotal(beforeSnapshot){
   el.value=(Math.round(Number(snap.calculatedTotal)*100)/100).toFixed(2).replace(/\.00$/,'');
   window.manualPriceTouched=false;
   if(snap.manual!==true)snap.manual=false;
-  updatePanel();
-  if(typeof markOrderFormDirty==='function')markOrderFormDirty();
+  updatePanel();  if(typeof markOrderFormDirty==='function')markOrderFormDirty();
   return true;
 }
 function recalcFromPriceSuite(showToast){
@@ -9644,13 +9609,10 @@ input, textarea, button, .nav-item{ font-family: inherit; }
 @media(max-width:360px){.prepay-record-actions{gap:3px}.prepay-record-actions .record-count-toggle{padding:3px 5px;font-size:9px}}
 .recent-orders-title{display:flex;align-items:center;gap:8px;min-width:0;}
 .recent-title-text{min-width:0;flex:0 1 auto;}
-.recent-collapse-btn,.recent-range-btn{width:28px;height:28px;flex:0 0 28px;border:1px solid var(--ui-border);border-radius:999px;background:var(--ui-surface-soft);color:var(--ui-accent);display:inline-flex;align-items:center;justify-content:center;font:700 17px/1 inherit;padding:0;cursor:pointer;}
 .recent-order-count{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--ui-accent-soft);color:var(--ui-accent);display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:750;flex:0 0 auto;}
-.recent-range-btn{margin-left:auto;font-size:22px;}
-.recent-collapse-btn:active,.recent-range-btn:active{background:var(--ui-border);}
 .deadline-title .deadline-overdue-label{white-space:nowrap;}
 .deadline-title{flex-wrap:wrap;}
-@media(max-width:350px){.recent-orders-title{gap:5px}.recent-title-text{font-size:12px}.recent-collapse-btn,.recent-range-btn{width:26px;height:26px;flex-basis:26px}}
+@media(max-width:350px){.recent-orders-title{gap:6px}.recent-title-text{font-size:12px}}
 </style>
 <script id="v1704-ime-and-image-polish">
 (function () {
@@ -9692,5 +9654,27 @@ input, textarea, button, .nav-item{ font-family: inherit; }
   }
 })();
 </script>
+
+<style id="v1712-recent-prepay-calendar-fixes">
+/* 近期排单固定展示近7天，不提供折叠或日期范围入口 */
+.recent-orders-title{display:flex;align-items:center;gap:8px;min-width:0;}
+.recent-title-text{min-width:0;flex:0 1 auto;}
+.recent-order-count{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--ui-accent-soft);color:var(--ui-accent);display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:750;flex:0 0 auto;}
+/* 账户级更多按钮保留胶囊轮廓，但高度压低 */
+.prepay-account-actions .prepay-more-btn{width:42px!important;min-width:42px!important;height:24px!important;min-height:24px!important;padding:0 8px!important;border-radius:999px!important;}
+.prepay-account-actions .prepay-more-btn .line-icon{width:15px!important;height:15px!important;}
+/* 单条记录使用铅笔图标作为菜单入口，具体操作收纳在菜单中 */
+.prepay-record-actions{display:flex;align-items:center;justify-content:flex-end;flex-shrink:0;margin:0;}
+.prepay-record-actions .prepay-record-more-btn{width:30px!important;min-width:30px!important;height:26px!important;min-height:26px!important;padding:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;border:1px solid var(--ui-border)!important;border-radius:9px!important;background:var(--ui-accent-soft)!important;color:var(--ui-accent)!important;}
+.prepay-record-actions .prepay-record-more-btn .line-icon{width:16px!important;height:16px!important;color:var(--ui-accent)!important;}
+.prepay-record-more-menu{right:0;bottom:calc(100% + 6px);min-width:126px;}
+.prepay-record-more-menu .record-count-toggle{color:var(--ui-accent)!important;}
+.prepay-record-more-menu .record-count-toggle.off{color:var(--text-sub)!important;}
+/* 日历热度按数量映射到当前主题强调色；数量越多，日期底色越深 */
+.calendar-day.today,.calendar-day.selected{background:linear-gradient(135deg,var(--pink-300),var(--pink-500));}
+.calendar-day.selected{background:linear-gradient(135deg,var(--ui-accent),color-mix(in srgb,var(--ui-accent) 72%,var(--text-main)))!important;}
+.calendar-day.today .ddl-badge,.calendar-day.selected .ddl-badge{background:var(--card-bg)!important;color:var(--ui-accent)!important;}
+</style>
+
 </body>
 </html>
