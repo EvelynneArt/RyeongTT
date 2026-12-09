@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<!-- 排单表 v1.7.13：恢复日历热度样式 -->
+<!-- 排单表 v1.7.12：近期排单与预存菜单修复；恢复日历热度 -->
 <html lang="zh-CN">
-<!-- 构建版本 v1.7.13 · 2026-12-06 -->
+<!-- 构建版本 v1.7.12 · 2026-12-06 -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Ryeong 工作台">
 <meta name="format-detection" content="telephone=no,email=no,address=no">
 <meta name="screen-orientation" content="portrait">
-<title>Ryeong 工作台 v1.7.13</title>
+<title>Ryeong 工作台 v1.7.12</title>
 <style>
 
 /* ===== 原样式区块 1 ===== */
@@ -4979,7 +4979,7 @@ function renderDeadlineSection() {
       (o.deadline ? '<div class="deadline-deadline">' + lineIcon('clock',14) + ' 截止 ' + escapeHtml(o.deadline) + '<span class="deadline-remain">· ' + remainText + '</span></div>' : '') +
     '</div>';
   }).join('');};
-  list.innerHTML=(overdue.length?'<div class="deadline-group-title">已逾期</div>'+renderCards(overdue):'')+(upcoming.length?renderCards(upcoming):'');
+  list.innerHTML=renderCards(all);
 }
 
 function markDoneFromDeadline(e, id) {
@@ -8291,10 +8291,9 @@ function renderYearStats(){
   box.innerHTML=h+totalRow;
 }
 const CLIENT_STATS_BASE_TAGS = [
-  {id:'spend',label:'累计实收',metric:'spend'},
-  {id:'balance',label:'当前预存',metric:'balance'},
+  {id:'spend',label:'累计消费',metric:'spend'},
   {id:'recharge',label:'累计预存',metric:'recharge'},
-  {id:'quantity',label:'下单张数',metric:'quantity'}
+  {id:'balance',label:'当前预存',metric:'balance'}
 ];
 function getClientStatsTags(){return CLIENT_STATS_BASE_TAGS.slice();}
 function selectClientStatsMetric(metric){window._clientStatsMetric=metric;renderClientStats();}
@@ -8308,17 +8307,28 @@ function renderClientStats(){
   const tagBox=$('clientStatsTags');if(tagBox){const filterOpen=tagBox.style.display==='flex';tagBox.innerHTML=tags.map(function(t){return '<button type="button" class="filter-tag '+(t.metric===metric?'active':'')+'" style="'+(t.metric===metric?'background:var(--pink-600);color:#fff;border-color:var(--pink-600);':'')+'" onclick="selectClientStatsMetric(\''+t.metric+'\')">'+escapeHtml(t.label)+'</button>';}).join('');tagBox.style.display=filterOpen?'flex':'none';}
   const orderBtn=$('clientStatsOrderBtn');if(orderBtn){orderBtn.textContent=direction==='desc'?'↓':'↑';orderBtn.title=direction==='desc'?'当前从高到低，点击切换从低到高':'当前从低到高，点击切换从高到低';}
   const map={},now=new Date();now.setHours(0,0,0,0);
-  orders.forEach(function(o){const id=o.clientId||'(未填)';const c=map[id]||(map[id]={id:id,n:0,q:0,amt:0,out:0,last:'',recharge:0});const qty=parseInt(o.quantity,10)||1;c.n++;c.q+=qty;c.amt+=getOrderIncomeAmount(o);c.out+=getOutputTotal(o);if(o.orderDate&&o.orderDate>c.last)c.last=o.orderDate;});
-  (prepayLedger||[]).forEach(function(l){if(!l||l.type!=='recharge')return;const id=l.clientId||'(未填)';const c=map[id]||(map[id]={id:id,n:0,q:0,amt:0,out:0,last:'',recharge:0});c.recharge+=Math.max(0,Number(l.paidAmount!=null?l.paidAmount:l.amount)||0);});
-  prepayAccounts.forEach(function(a){const id=a.clientId||'(未填)';if(!map[id])map[id]={id:id,n:0,q:0,amt:0,out:0,last:'',recharge:0};});
-  function val(c){if(metric==='balance')return getPrepayBalance(c.id);if(metric==='recharge')return c.recharge||0;if(metric==='quantity')return c.q;return c.amt+(c.recharge||0);}
+  orders.forEach(function(o){const id=o.clientId||'(未填)';const c=map[id]||(map[id]={id:id,n:0,q:0,amt:0,out:0,last:'',recharge:0,paidRecharge:0});const qty=parseInt(o.quantity,10)||1;c.n++;c.q+=qty;c.amt+=getOrderIncomeAmount(o);c.out+=getOutputTotal(o);if(o.orderDate&&o.orderDate>c.last)c.last=o.orderDate;});
+  (prepayLedger||[]).forEach(function(l){
+    if(!l)return;
+    const id=l.clientId||'(未填)';const c=map[id]||(map[id]={id:id,n:0,q:0,amt:0,out:0,last:'',recharge:0,paidRecharge:0});
+    if(l.type==='recharge'){
+      const paid=Math.max(0,Number(l.paidAmount!=null?l.paidAmount:l.amount)||0);
+      const gift=Math.max(0,Number(l.giftAmount)||0);
+      c.recharge+=paid+gift;c.paidRecharge+=paid;
+    }else if(l.type==='refund'){
+      const refund=Math.max(0,Number(l.refundAmount!=null?l.refundAmount:Math.abs(Number(l.amount)||0))||0);
+      c.recharge-=refund;
+    }
+  });
+  prepayAccounts.forEach(function(a){const id=a.clientId||'(未填)';if(!map[id])map[id]={id:id,n:0,q:0,amt:0,out:0,last:'',recharge:0,paidRecharge:0};});
+  function val(c){if(metric==='balance')return getPrepayBalance(c.id);if(metric==='recharge')return Math.max(0,c.recharge||0);return c.amt+(c.paidRecharge||0);}
   let arr=Object.keys(map).map(k=>map[k]).filter(c=>!q||c.id.toLowerCase().indexOf(q)>-1).sort((a,b)=>{const d=val(a)-val(b);return (direction==='asc'?d:-d)||((direction==='asc'?1:-1)*(a.id.localeCompare(b.id,'zh-CN')));});
   if(!arr.length){box.innerHTML='<div style="font-size:12px;color:var(--text-light);text-align:center;padding:8px 0;">暂无数据</div>';return;}
   const more=!q&&arr.length>20&&!window._clientAll;if(more)arr=arr.slice(0,20);
   box.innerHTML=arr.map(function(c){
-    const spend=c.amt+(c.recharge||0);
-    let main=metric==='balance'?uiMoney('¥'+getPrepayBalance(c.id).toFixed(2),'prepay'):metric==='recharge'?uiMoney('¥'+c.recharge.toFixed(2),'total'):metric==='quantity'?c.q+'张':uiMoney('¥'+spend.toFixed(2),'total');
-    return '<div style="padding:8px 0;border-bottom:1px solid var(--pink-50);"><div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;"><span style="min-width:0;overflow-wrap:anywhere;">'+escapeHtml(c.id)+'</span><span style="color:var(--pink-600);white-space:nowrap;">'+main+'</span></div><div style="font-size:11px;color:var(--text-sub);margin-top:2px;">'+c.q+'张 · 累计实收 '+uiMoney('¥'+spend.toFixed(2),'total')+' · 当前预存 '+uiMoney('¥'+getPrepayBalance(c.id).toFixed(2),'prepay')+' · 累计预存 '+uiMoney('¥'+c.recharge.toFixed(2),'total')+'</div></div>';
+    const spend=Math.max(0,(c.amt||0)+(c.paidRecharge||0)),recharge=Math.max(0,c.recharge||0),balance=getPrepayBalance(c.id);
+    let main=metric==='balance'?uiMoney('¥'+balance.toFixed(2),'prepay'):metric==='recharge'?uiMoney('¥'+recharge.toFixed(2),'total'):uiMoney('¥'+spend.toFixed(2),'total');
+    return '<div style="padding:8px 0;border-bottom:1px solid var(--pink-50);"><div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;"><span style="min-width:0;overflow-wrap:anywhere;">'+escapeHtml(c.id)+'</span><span style="color:var(--pink-600);white-space:nowrap;">'+main+'</span></div><div style="font-size:11px;color:var(--text-sub);margin-top:2px;">累计消费 '+uiMoney('¥'+spend.toFixed(2),'total')+' · 累计预存 '+uiMoney('¥'+recharge.toFixed(2),'total')+' · 当前预存 '+uiMoney('¥'+balance.toFixed(2),'prepay')+'</div></div>';
   }).join('')+(more?'<div onclick="window._clientAll=true;renderClientStats()" style="text-align:center;font-size:12px;color:var(--pink-600);padding:8px;cursor:pointer;">显示全部</div>':'');
 }
 (function(){const _rp=renderPrepay;renderPrepay=function(){_rp.apply(this,arguments);const list=$('prepayList');if(!list)return;
@@ -8943,11 +8953,13 @@ window.saveOrder=function(){
   var client=currentClient();
   if(!client)return previousSave.apply(this,arguments);
   var el=document.getElementById('price'),total=cents(el?el.value:0),balance=availablePrepay(client),checkbox=document.getElementById('usePrepay');
-  var deduct=checkbox&&checkbox.checked?cents(Math.min(total,balance)):0,direct=cents(Math.max(0,total-deduct));
+  var deduct=checkbox&&checkbox.checked?cents(Math.min(total,balance)):0;
+  if(window.__v1714PrepayCap!=null)deduct=cents(Math.min(deduct,window.__v1714PrepayCap));
+  var direct=cents(Math.max(0,total-deduct));
   if(total<=0){if(typeof toast==='function')toast('订单总额不能为 0，请检查类型、需求和价格设置');return;}
   var input=document.getElementById('prepayUseAmount'),method=document.getElementById('paymentMethod');
   if(input)input.value=deduct.toFixed(2);
-  if(direct>0){
+  if(direct>0 && !window.__skipPaymentModal){
     paymentChoice='';
     var oldMethod=method?method.value:'';
     if(['微信','支付宝','QQ'].indexOf(oldMethod)>=0)paymentChoice=oldMethod;
@@ -8956,7 +8968,7 @@ window.saveOrder=function(){
     modal.querySelectorAll('[data-method]').forEach(function(btn){var on=btn.getAttribute('data-method')===paymentChoice;btn.style.opacity=on?'1':'.55';btn.style.borderColor=on?'var(--pink-500)':'var(--card-border)';});
     modal.classList.add('show');document.body.classList.add('lock');return;
   }
-  if(method)method.value='';
+  if(method && !window.__skipPaymentModal)method.value='';
   paymentConfirmed=true;
   try{return previousSave.apply(this,arguments);}finally{paymentConfirmed=false;}
 };
@@ -8977,8 +8989,7 @@ var priceEl=function(){return document.getElementById('price');};
 
 var originalPreviewOrderPrice=window.previewOrderPrice;
 function quantity(){return Math.max(1,parseInt(typeof selectedQuantity!=='undefined'?selectedQuantity:1,10)||1);}
-function needs(){return typeof getSelectedNeedIds==='function'?getSelectedNeedIds():[];}
-function tag(){return (typeof selectedTypeIds!=='undefined'&&Array.isArray(selectedTypeIds)&&selectedTypeIds.length)?String(selectedTypeIds[0]):'';}
+function needs(){return typeof getSelectedNeedIds==='function'?getSelectedNeedIds():[];}function tag(){return (typeof selectedTypeIds!=='undefined'&&Array.isArray(selectedTypeIds)&&selectedTypeIds.length)?String(selectedTypeIds[0]):'';}
 function updatePanel(){if(typeof window.updatePrepayPanel==='function')window.updatePrepayPanel();}
 function applySnapshotTotal(beforeSnapshot){
   var snap=window.pendingPricingSnapshot,el=priceEl();
@@ -8989,7 +9000,8 @@ function applySnapshotTotal(beforeSnapshot){
   el.value=(Math.round(Number(snap.calculatedTotal)*100)/100).toFixed(2).replace(/\.00$/,'');
   window.manualPriceTouched=false;
   if(snap.manual!==true)snap.manual=false;
-  updatePanel();  if(typeof markOrderFormDirty==='function')markOrderFormDirty();
+  updatePanel();
+  if(typeof markOrderFormDirty==='function')markOrderFormDirty();
   return true;
 }
 function recalcFromPriceSuite(showToast){
@@ -9349,6 +9361,7 @@ var version=document.querySelector('.settings-version');if(version)version.textC
     }
     var use=!!(checkbox&&checkbox.checked);
     var deduct=use?Math.round(Math.min(amount,Math.max(0,Number(available)||0))*100)/100:0;
+    if(window.__v1714PrepayCap!=null)deduct=Math.min(deduct,Math.max(0,Number(window.__v1714PrepayCap)||0));
     if(input){input.value=deduct.toFixed(2);try{prepayAmountTouched=true;}catch(e){}}
     return {available:available,deduct:deduct,total:amount};
   }
@@ -9675,6 +9688,147 @@ input, textarea, button, .nav-item{ font-family: inherit; }
 .calendar-day.selected{background:linear-gradient(135deg,var(--ui-accent),color-mix(in srgb,var(--ui-accent) 72%,var(--text-main)))!important;}
 .calendar-day.today .ddl-badge,.calendar-day.selected .ddl-badge{background:var(--card-bg)!important;color:var(--ui-accent)!important;}
 </style>
+
+
+<script id="v1714-streamlined-payment-flow">
+(function(){
+  'use strict';
+  var innerSave=window.saveOrder;
+  if(typeof innerSave!=='function')return;
+  var modal=null, selectedMethod='', saving=false;
+  function money(v){var n=Number(v);return Number.isFinite(n)?Math.max(0,n):0;}
+  function cents(v){return Math.round(money(v)*100)/100;}
+  function orderTotal(o){
+    if(typeof window.getOrderTotalAmount==='function')return cents(window.getOrderTotalAmount(o));
+    return cents(money(o&&o.price)*(Math.max(1,parseInt(o&&o.quantity,10)||1)));
+  }
+  function findEditing(){
+    if(typeof editingOrderId==='undefined'||!editingOrderId||!Array.isArray(orders))return null;
+    return orders.find(function(o){return String(o.id)===String(editingOrderId);})||null;
+  }
+  function currentTotal(){var el=document.getElementById('price');return cents(el?el.value:0);}
+  function currentClient(){var el=document.getElementById('clientId');return el?String(el.value||'').trim():'';}
+  function availablePrepay(client,oldOrder){
+    var amount=client&&typeof getPrepayBalance==='function'?money(getPrepayBalance(client)):0;
+    if(oldOrder&&(oldOrder.prepayClientId||oldOrder.clientId)===client)amount+=money(oldOrder.prepaidAmount);
+    return cents(amount);
+  }
+  function desiredPrepay(total,oldOrder){
+    var checkbox=document.getElementById('usePrepay'),client=currentClient();
+    if(!checkbox||!checkbox.checked)return 0;
+    var balance=availablePrepay(client,oldOrder);
+    var oldDirect=oldOrder?Math.max(0,orderTotal(oldOrder)-money(oldOrder.prepaidAmount)):0;
+    /* 编辑时只允许预存覆盖新增金额，不能把原先已收现金再次改记为预存。 */
+    var cap=oldOrder?Math.max(0,total-oldDirect):total;
+    var amount=cents(Math.min(total,balance,cap));
+    var input=document.getElementById('prepayUseAmount');if(input)input.value=amount.toFixed(2);
+    return amount;
+  }
+  /* 统一预存面板：有余额默认勾选，但用户手动取消后不再自动勾回。 */
+  window.updatePrepayPanel=function(){
+    var panel=document.getElementById('prepayBalancePanel'),text=document.getElementById('prepayBalanceText'),preview=document.getElementById('prepayPreview');
+    var checkbox=document.getElementById('usePrepay'),input=document.getElementById('prepayUseAmount'),row=document.getElementById('prepayUseRow');
+    if(!checkbox)return;
+    var client=currentClient(),old=findEditing(),available=availablePrepay(client,old),total=currentTotal();
+    checkbox.disabled=!(client&&available>0);
+    if(!client||available<=0){checkbox.checked=false;if(panel)panel.classList.remove('show');if(preview)preview.textContent='';if(row)row.style.display='none';return;}
+    if(!old&&!prepayToggleTouched)checkbox.checked=true;
+    if(old&&!prepayToggleTouched)checkbox.checked=true;
+    var deduct=checkbox.checked?cents(Math.min(total,available)):0;
+    if(input)input.value=deduct.toFixed(2);
+    if(row)row.style.display='none';
+    if(panel)panel.classList.add('show');
+    if(text)text.textContent='¥'+available.toFixed(2);
+    if(preview)preview.textContent=checkbox.checked
+      ? (total>0?'预存抵扣 ¥'+deduct.toFixed(2)+(total>deduct?'，本次需补 ¥'+(total-deduct).toFixed(2):'，本单已全额抵扣'):'填写订单金额后自动计算抵扣')
+      : (total>0?'未使用预存，直接收款 ¥'+total.toFixed(2):'可用预存 ¥'+available.toFixed(2));
+    var label=checkbox.closest?checkbox.closest('.prepay-toggle'):null;
+    if(label){label.style.display='flex';label.style.pointerEvents='auto';label.style.cursor=checkbox.disabled?'default':'pointer';label.classList.toggle('is-checked',checkbox.checked);}
+  };
+  function ensureModal(){
+    if(modal)return modal;
+    modal=document.createElement('div');modal.className='modal center';modal.id='v1714SupplementPaymentModal';
+    modal.innerHTML='<div class="modal-content" style="max-width:360px"><div class="modal-header"><h2>确认补差收款</h2><button type="button" class="modal-close" data-close aria-label="关闭">×</button></div><div id="v1714SupplementSummary" style="font-size:14px;line-height:1.9;margin:8px 0 14px"></div><div style="font-size:13px;margin-bottom:9px">本次补差付款方式</div><div id="v1714SupplementChoices" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"><button type="button" data-method="微信" class="btn-cancel">微信</button><button type="button" data-method="支付宝" class="btn-cancel">支付宝</button><button type="button" data-method="QQ" class="btn-cancel">QQ</button></div><div class="modal-actions"><button type="button" class="btn-cancel" data-cancel>返回修改</button><button type="button" class="btn-save" data-confirm>确认补差并保存</button></div></div>';
+    document.body.appendChild(modal);
+    modal.querySelectorAll('[data-method]').forEach(function(btn){btn.addEventListener('click',function(){
+      selectedMethod=btn.getAttribute('data-method');
+      modal.querySelectorAll('[data-method]').forEach(function(b){var on=b===btn;b.style.opacity=on?'1':'.58';b.style.borderColor=on?'var(--pink-500)':'var(--card-border)';});
+    });});
+    function close(){modal.classList.remove('show');if(!document.querySelector('.modal.show'))document.body.classList.remove('lock');}
+    modal.querySelector('[data-close]').addEventListener('click',close);
+    modal.querySelector('[data-cancel]').addEventListener('click',close);
+    modal.querySelector('[data-confirm]').addEventListener('click',function(){
+      if(!selectedMethod){if(typeof toast==='function')toast('请选择本次补差的付款方式');return;}
+      var pending=window.__v1714PendingSupplement;if(!pending)return;
+      close();saveWithSupplement(pending,selectedMethod);
+    });
+    return modal;
+  }
+  function showSupplement(data){
+    selectedMethod='';window.__v1714PendingSupplement=data;
+    var m=ensureModal(),summary=m.querySelector('#v1714SupplementSummary');
+    summary.innerHTML='<div style="display:flex;justify-content:space-between"><span>订单总额</span><b>¥'+data.newTotal.toFixed(2)+'</b></div>'+
+      (data.isNew?'':'<div style="display:flex;justify-content:space-between"><span>原已收直接款</span><b>¥'+data.oldDirect.toFixed(2)+'</b></div>')+
+      '<div style="display:flex;justify-content:space-between"><span>本次预存抵扣</span><b>−¥'+data.newPrepay.toFixed(2)+'</b></div>'+
+      '<div style="display:flex;justify-content:space-between;border-top:1px solid var(--card-border);padding-top:8px;margin-top:5px;font-size:16px"><b>本次需要补差</b><b style="color:var(--pink-600)">¥'+data.difference.toFixed(2)+'</b></div>';
+    m.querySelectorAll('[data-method]').forEach(function(b){b.style.opacity='.58';b.style.borderColor='var(--card-border)';});
+    m.classList.add('show');document.body.classList.add('lock');
+  }
+  function saveWithSupplement(data,method){
+    if(saving)return;saving=true;
+    var methodEl=document.getElementById('paymentMethod'),originalMethod=data.originalMethod||'';
+    if(methodEl)methodEl.value=method;
+    window.__v1714PrepayCap=data.newPrepay;
+    window.__skipPaymentModal=true;
+    try{innerSave.call(window);}catch(err){if(typeof toast==='function')toast('保存失败：'+(err&&err.message?err.message:'请检查订单信息'));}
+    finally{window.__skipPaymentModal=false;window.__v1714PrepayCap=null;saving=false;}
+    var form=document.getElementById('orderModal');
+    if(form&&form.classList.contains('show')){if(methodEl)methodEl.value=originalMethod;window.__v1714PendingSupplement=null;return;}
+    var target=Array.isArray(orders)?(data.isNew?(orders[0]||null):orders.find(function(o){return String(o.id)===String(data.orderId);})||null):null;
+    if(target){
+      if(data.isNew){target.paymentMethod=method;}
+      else{
+        target.paymentMethod=originalMethod;
+        if(!Array.isArray(target.paymentAdjustments))target.paymentAdjustments=[];
+        target.paymentAdjustments.push({amount:cents(data.difference),method:method,createdAt:Date.now(),type:'supplement'});
+      }
+      if(typeof saveData==='function')saveData();if(typeof refreshAll==='function')refreshAll();
+    }
+    window.__v1714PendingSupplement=null;
+  }
+  window.saveOrder=function(){
+    if(saving)return innerSave.apply(this,arguments);
+    var old=findEditing(),client=currentClient(),total=currentTotal();
+    if(total<=0)return innerSave.apply(this,arguments);
+    var newPrepay=desiredPrepay(total,old),direct=cents(Math.max(0,total-newPrepay));
+    if(!old){
+      /* 新订单：只有实际使用了部分预存、仍有余额需补时才显示补差窗口；纯现金直收不打断。 */
+      if(newPrepay>0&&direct>0.009){
+        showSupplement({isNew:true,orderId:null,newTotal:total,oldDirect:0,newPrepay:newPrepay,newDirect:direct,difference:direct,originalMethod:''});
+        return;
+      }
+      window.__skipPaymentModal=true;
+      try{return innerSave.apply(this,arguments);}finally{window.__skipPaymentModal=false;}
+    }
+    var oldTotal=orderTotal(old),oldPrepay=money(old.prepaidAmount),oldDirect=cents(Math.max(0,oldTotal-oldPrepay));
+    var difference=cents(direct-oldDirect);
+    if(difference>0.009){
+      showSupplement({isNew:false,orderId:old.id,newTotal:total,oldDirect:oldDirect,newPrepay:newPrepay,newDirect:direct,difference:difference,originalMethod:old.paymentMethod||''});
+      return;
+    }
+    var methodEl=document.getElementById('paymentMethod'),savedMethod=old.paymentMethod||'';
+    if(methodEl)methodEl.value=savedMethod;
+    window.__v1714PrepayCap=newPrepay;window.__skipPaymentModal=true;
+    try{return innerSave.apply(this,arguments);}finally{window.__skipPaymentModal=false;window.__v1714PrepayCap=null;if(methodEl)methodEl.value=savedMethod;}
+  };
+  var oldOpen=window.openForm;
+  if(typeof oldOpen==='function')window.openForm=function(){var result=oldOpen.apply(this,arguments);prepayToggleTouched=false;setTimeout(function(){window.updatePrepayPanel();},0);return result;};
+  document.addEventListener('input',function(e){if(e.target&&e.target.id==='clientId')window.updatePrepayPanel();if(e.target&&e.target.id==='price')window.updatePrepayPanel();});
+  document.addEventListener('change',function(e){if(e.target&&e.target.id==='usePrepay')window.updatePrepayPanel();});
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){window.updatePrepayPanel();});else window.updatePrepayPanel();
+  var version=document.querySelector('.settings-version');if(version)version.textContent='v1.7.16';
+})();
+</script>
 
 </body>
 </html>
