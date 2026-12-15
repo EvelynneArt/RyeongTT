@@ -2959,6 +2959,20 @@ html:not([data-theme-default="1"]) .nav-order-btn{
 }
 </style>
 
+
+<style id="v1723-calendar-theme-shadow-fix">
+/* 日历阴影统一跟随当前主题主色，不再使用固定灰黑色阴影 */
+.calendar-container{
+  box-shadow:0 7px 22px var(--theme-shadow-soft,rgba(0,0,0,.08))!important;
+}
+.calendar-day.today{
+  box-shadow:0 3px 10px var(--theme-shadow,rgba(0,0,0,.14))!important;
+}
+.calendar-day.selected{
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--pink-300) 85%,transparent),
+             0 4px 12px var(--theme-shadow-soft,rgba(0,0,0,.10))!important;
+}
+</style>
 </head>
 <body>
 <script>
@@ -2981,7 +2995,6 @@ html:not([data-theme-default="1"]) .nav-order-btn{
   } catch(e) {}
 })();
 </script>
-
 <div class="app">
   <header class="app-header">
     <div class="header-left" onclick="openSettings(event)">
@@ -2995,7 +3008,8 @@ html:not([data-theme-default="1"]) .nav-order-btn{
   </header>
 
   <div class="view-container">
-    <div class="view active" id="view-workspace">      <div class="unpriced-banner" id="unpricedBanner" onclick="filterUnpriced()">
+    <div class="view active" id="view-workspace">
+      <div class="unpriced-banner" id="unpricedBanner" onclick="filterUnpriced()">
         <span class="u-emoji"><svg class="line-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10.3 4.3-8 14A1.8 1.8 0 0 0 3.9 21h16.2a1.8 1.8 0 0 0 1.6-2.7l-8-14a1.9 1.9 0 0 0-3.4 0Z"/><path d="M12 9v5m0 3h.01"/></svg></span>
         <span id="unpricedText">有 0 个订单还没填价格</span>
         <span class="u-action">去看看 →</span>
@@ -3109,11 +3123,11 @@ html:not([data-theme-default="1"]) .nav-order-btn{
           </div>
           <div class="field">
             <label>实际收款</label>
-            <input type="number" id="prepayAmount" placeholder="0.00" min="0" step="0.01" inputmode="decimal" oninput="updatePrepayAmountPreview()">
+            <input type="text" id="prepayAmount" inputmode="decimal" autocomplete="off" placeholder="" oninput="updatePrepayAmountPreview()">
           </div>
           <div class="field">
             <label>赠送金额</label>
-            <input type="number" id="prepayGiftAmount" placeholder="0.00" min="0" step="0.01" inputmode="decimal" oninput="updatePrepayAmountPreview()">
+            <input type="text" id="prepayGiftAmount" inputmode="decimal" autocomplete="off" placeholder="" oninput="updatePrepayAmountPreview()">
           </div>
         </div>
         <div id="prepayEditImpact" class="prepay-edit-impact" style="display:none"></div>
@@ -3246,7 +3260,7 @@ html:not([data-theme-default="1"]) .nav-order-btn{
       <label>订单总额 &amp; 数量</label>
       <div class="amount-qty-row">
         <div class="amount-group">
-          <input type="number" id="price" placeholder="0" autocomplete="off" step="0.01" inputmode="decimal" oninput="updatePrepayPanel()">
+          <input type="number" id="price" autocomplete="off" step="0.01" inputmode="decimal" oninput="updatePrepayPanel()">
           <div class="price-chips">
             <span class="price-chip clear" onclick="clearPrice()">清零</span>
           </div>
@@ -3980,8 +3994,7 @@ function buildThemeCSS(vars) {
 
   merged['normal-bg-1'] = dark ? mix(base,primary,.075) : mix(base,primary,.035);
   merged['normal-bg-2'] = dark ? mix(base,primary,.16) : mix(base,primary,.095);
-  merged['normal-border'] = merged['pink-200'];
-  merged['normal-text'] = merged['pink-700'];
+  merged['normal-border'] = merged['pink-200'];  merged['normal-text'] = merged['pink-700'];
   merged['normal-meta'] = merged['text-sub'];
   merged['normal-badge-text'] = merged['pink-600'];
 
@@ -3994,7 +4007,8 @@ function buildThemeCSS(vars) {
   merged['amber'] = merged['pink-600'];
 
   var lines = THEME_VAR_KEYS.map(function(k){ return '--' + k + ': ' + (merged[k] || DEFAULT_THEME_VARS[k] || '') + ';'; });
-  lines.push('--theme-shadow: ' + mkAlpha(primary, dark ? .30 : .18) + ';');  lines.push('--theme-shadow-soft: ' + mkAlpha(primary, dark ? .20 : .11) + ';');
+  lines.push('--theme-shadow: ' + mkAlpha(primary, dark ? .30 : .18) + ';');
+  lines.push('--theme-shadow-soft: ' + mkAlpha(primary, dark ? .20 : .11) + ';');
   lines.push('--shadow-sm: 0 2px 8px ' + mkAlpha(primary, dark ? .16 : .06) + ';');
   lines.push('--shadow-md: 0 6px 20px ' + mkAlpha(primary, dark ? .22 : .10) + ';');
   lines.push('--shadow-lg: 0 12px 32px ' + mkAlpha(primary, dark ? .30 : .16) + ';');
@@ -4979,8 +4993,7 @@ function renderDeadlineSection() {
       (o.deadline ? '<div class="deadline-deadline">' + lineIcon('clock',14) + ' 截止 ' + escapeHtml(o.deadline) + '<span class="deadline-remain">· ' + remainText + '</span></div>' : '') +
     '</div>';
   }).join('');};
-  list.innerHTML=renderCards(all);
-}
+  list.innerHTML=renderCards(all);}
 
 function markDoneFromDeadline(e, id) {
   e.stopPropagation();
@@ -4993,7 +5006,8 @@ function markDoneFromDeadline(e, id) {
   if (remain > 0) o.outputRecords.push({ date: todayKey(), qty: remain });
   syncOutputStatus(o);
   saveData();
-  refreshAll();  toast('已标记出图 ✓');
+  refreshAll();
+  toast('已标记出图 ✓');
   vibrate(15);
 }
 
@@ -5978,8 +5992,7 @@ function getScheduleSortLabel(){
   return 'DDL';
 }
 
-function renderCalendar() {
-  var scheduleView=$('view-schedule');
+function renderCalendar() {  var scheduleView=$('view-schedule');
   if(scheduleView && !scheduleView.classList.contains('active')) return;
   const container = $('calendarContainer');
   if (!container) return;
@@ -5992,7 +6005,8 @@ function renderCalendar() {
   orders.forEach(function(o){
     const qty=Math.max(1,parseInt(o.quantity,10)||1);
     if(scheduleSortKey==='orderDate'){
-      /* 排单排列：角标代表当天创建的订单总数（张数），完成状态不影响角标。 */      const ds=o.orderDate||'';
+      /* 排单排列：角标代表当天创建的订单总数（张数），完成状态不影响角标。 */
+      const ds=o.orderDate||'';
       if(ds)countMap[ds]=(countMap[ds]||0)+qty;
       return;
     }
@@ -6559,6 +6573,8 @@ function addPrepayLedger(clientId, amount, type, note, orderId, paidAmount, gift
     orderId: orderId || '',
     paidAmount: type === 'recharge' ? Math.round((Number(paidAmount) || 0) * 100) / 100 : 0,
     giftAmount: type === 'recharge' ? Math.round((Number(giftAmount) || 0) * 100) / 100 : 0,
+    // 新增充值默认计入本月；如需排除，保存后在该笔流水的「更多操作」中手动切换。
+    countInIncome: type === 'recharge' ? true : undefined,
     createdAt: Date.now()
   });
 }
@@ -6750,7 +6766,9 @@ function savePrepayment() {
     saveData();
     resetPrepayForm();
     renderPrepay();
+    // 预存流水会影响工作台「本月收入」，修改后同步刷新工作台和收入页，避免必须手动刷新网页。
     try { renderIncome(); } catch (e) {}
+    try { renderWorkspace(); } catch (e) {}
     toast('这笔预存已修改：实收 ¥' + paidAmount.toFixed(2) + ' + 赠送 ¥' + giftAmount.toFixed(2) + ' = ¥' + newAmount.toFixed(2) + ' ✓');
     return;
   }
@@ -6761,7 +6779,9 @@ function savePrepayment() {
   saveData();
   resetPrepayForm();
   renderPrepay();
+  // 新增充值后立即更新工作台「本月收入」，无需刷新整个网页。
   try { renderIncome(); } catch (e) {}
+  try { renderWorkspace(); } catch (e) {}
   toast('已增加预存：实收 ¥' + paidAmount.toFixed(2) + ' + 赠送 ¥' + giftAmount.toFixed(2) + ' = ¥' + amount.toFixed(2) + ' ✓（收入只按实际收款计算）');
 }
 
@@ -6778,7 +6798,7 @@ function rechargePrepayAccount(clientId) {
   const client = $('prepayClientId'), amount = $('prepayAmount'), gift = $('prepayGiftAmount');
   if (client) client.value = id;
   if (amount) amount.value = '';
-  if (gift) gift.value = '0.00';
+  if (gift) gift.value = '';
   updatePrepayAmountPreview();
   const title = $('prepayFormTitle'), btn = $('prepaySaveBtn'), form = $('prepayForm');
   if (title) title.textContent = '为「' + id + '」充值';
@@ -6971,8 +6991,7 @@ function clearClientStatsSearch() {
   input.value = '';
   window._clientAll = false;
   renderClientStats();
-  updateClientStatsSearchClear();
-  try { input.focus(); } catch (e) {}
+  updateClientStatsSearchClear();  try { input.focus(); } catch (e) {}
 }
 
 function getCumulativePrepayTotal() {
@@ -6991,7 +7010,8 @@ function getCumulativePrepayTotal() {
       return;
     }
     if(l.type!=='refund') return;
-    var refund=(l.refundAmount!=null && l.refundAmount!=='' && Number.isFinite(Number(l.refundAmount))) ? Math.abs(Number(l.refundAmount)) : Math.abs(Number(l.amount)||0);    if(refund<=0) return;
+    var refund=(l.refundAmount!=null && l.refundAmount!=='' && Number.isFinite(Number(l.refundAmount))) ? Math.abs(Number(l.refundAmount)) : Math.abs(Number(l.amount)||0);
+    if(refund<=0) return;
     var key=l.id!=null&&String(l.id)!=='' ? 'id:'+String(l.id) : 'legacy:'+[String(l.clientId||''),String(l.createdAt||''),String(l.refundAmount!=null?l.refundAmount:l.amount),String(l.note||'')].join('|');
     if(seenRefunds[key]) return;
     seenRefunds[key]=true;
@@ -7970,8 +7990,7 @@ function checkBackupReminder(){
     var m = $('themeSettingsModal');
     if (m) m.classList.remove('show');
     if (!document.querySelector('.modal.show')) document.body.classList.remove('lock');
-  };
-  var THEME_HUE_NAMES = {}; // 现在每个预设主题自带 hueName 字段，不再需要额外映射表
+  };  var THEME_HUE_NAMES = {}; // 现在每个预设主题自带 hueName 字段，不再需要额外映射表
   function themeDisplayName(t) {
     if (t.group === 'default') return t.name;
     return t.hueName || t.name;
@@ -7990,7 +8009,8 @@ function checkBackupReminder(){
     '</div>';
   }
   // 主题列表必须独立渲染在可滚动区域内；预设主题永远来自三组固定数组。
-  function getPresetThemeGroups(){    return [
+  function getPresetThemeGroups(){
+    return [
       {key:'morandi',label:'莫兰迪',list:MORANDI_THEMES},
       {key:'pastel',label:'浅色系',list:PASTEL_THEMES},
       {key:'dark',label:'深色系',list:DARK_THEMES}
@@ -8969,8 +8989,7 @@ window.saveOrder=function(){
     modal.classList.add('show');document.body.classList.add('lock');return;
   }
   if(method && !window.__skipPaymentModal)method.value='';
-  paymentConfirmed=true;
-  try{return previousSave.apply(this,arguments);}finally{paymentConfirmed=false;}
+  paymentConfirmed=true;  try{return previousSave.apply(this,arguments);}finally{paymentConfirmed=false;}
 };
 
 /* 隐藏旧的内嵌支付选项与手动抵扣入口，避免和弹窗产生两套支付流程。 */
@@ -8989,7 +9008,8 @@ var priceEl=function(){return document.getElementById('price');};
 
 var originalPreviewOrderPrice=window.previewOrderPrice;
 function quantity(){return Math.max(1,parseInt(typeof selectedQuantity!=='undefined'?selectedQuantity:1,10)||1);}
-function needs(){return typeof getSelectedNeedIds==='function'?getSelectedNeedIds():[];}function tag(){return (typeof selectedTypeIds!=='undefined'&&Array.isArray(selectedTypeIds)&&selectedTypeIds.length)?String(selectedTypeIds[0]):'';}
+function needs(){return typeof getSelectedNeedIds==='function'?getSelectedNeedIds():[];}
+function tag(){return (typeof selectedTypeIds!=='undefined'&&Array.isArray(selectedTypeIds)&&selectedTypeIds.length)?String(selectedTypeIds[0]):'';}
 function updatePanel(){if(typeof window.updatePrepayPanel==='function')window.updatePrepayPanel();}
 function applySnapshotTotal(beforeSnapshot){
   var snap=window.pendingPricingSnapshot,el=priceEl();
@@ -9826,9 +9846,169 @@ input, textarea, button, .nav-item{ font-family: inherit; }
   document.addEventListener('input',function(e){if(e.target&&e.target.id==='clientId')window.updatePrepayPanel();if(e.target&&e.target.id==='price')window.updatePrepayPanel();});
   document.addEventListener('change',function(e){if(e.target&&e.target.id==='usePrepay')window.updatePrepayPanel();});
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){window.updatePrepayPanel();});else window.updatePrepayPanel();
-  var version=document.querySelector('.settings-version');if(version)version.textContent='v1.7.16';
+  var version=document.querySelector('.settings-version');if(version)version.textContent='v1.7.20';
 })();
 </script>
 
+
+
+
+
+<style id="v1718-input-clear-and-empty-money-style">
+.input-clear-wrap{position:relative!important;display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;flex:1 1 100%!important;}
+.input-clear-wrap>input,.input-clear-wrap>textarea{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;padding-right:38px!important;}
+.input-clear-btn{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:23px;height:23px;padding:0;border:0;border-radius:50%;background:rgba(120,130,140,.14);color:var(--text-sub,#89939c);font:600 17px/22px -apple-system,BlinkMacSystemFont,sans-serif;text-align:center;cursor:pointer;display:none!important;z-index:5;touch-action:manipulation;}
+.input-clear-btn.show{display:block!important;}
+.input-clear-btn:active{background:rgba(120,130,140,.25);color:var(--text-main,#444);}
+</style>
+<script id="v1718-input-clear-and-empty-money-script">
+(function(){
+ 'use strict';
+ var selector='input:not([type]),input[type="text"],input[type="number"],input[type="search"],input[type="email"],input[type="tel"],input[type="url"],textarea';
+ // 若输入框所在容器已经提供专用清空按钮，则不再叠加全局快捷清空按钮。
+ function hasDedicatedClear(el){
+  var p=el&&el.parentElement;if(!p)return false;
+  return Array.prototype.some.call(p.children,function(node){
+   if(node===el||node.tagName!=='BUTTON')return false;
+   var meta=[node.className||'',node.getAttribute('aria-label')||'',node.getAttribute('title')||''].join(' ');
+   return /clear|清空|清除/i.test(meta);
+  });
+ }
+ function eligible(el){return el&&el.matches&&el.matches(selector)&&!el.disabled&&!el.readOnly&&!el.closest('#view-priceSuite')&&!el.closest('.input-clear-wrap')&&!el.classList.contains('no-clear')&&el.type!=='hidden'&&!hasDedicatedClear(el);}
+ function sync(el){var w=el&&el.closest?el.closest('.input-clear-wrap'):null;if(!w)return;var b=w.querySelector('.input-clear-btn');if(b)b.classList.toggle('show',String(el.value||'').length>0&&!el.disabled&&!el.readOnly);}
+ function enhance(el){
+  if(!eligible(el))return;
+  var parent=el.parentNode;if(!parent)return;
+  var w=document.createElement('span');w.className='input-clear-wrap';
+  parent.insertBefore(w,el);w.appendChild(el);
+  var b=document.createElement('button');b.type='button';b.className='input-clear-btn';b.setAttribute('aria-label','清空输入内容');b.title='清空';b.textContent='×';w.appendChild(b);
+  b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();el.value='';el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));sync(el);try{el.focus();}catch(_){} });
+  el.addEventListener('input',function(){sync(el);});el.addEventListener('change',function(){sync(el);});
+  sync(el);
+ }
+ function scan(root){if(!root)return;if(root.nodeType===1&&root.matches&&root.matches(selector))enhance(root);if(root.querySelectorAll)root.querySelectorAll(selector).forEach(enhance);}
+ function clearZeroGift(){var gift=document.getElementById('prepayGiftAmount');if(gift&&!gift.value.trim())gift.value='';}
+ function start(){
+  scan(document);
+  var mo=new MutationObserver(function(records){records.forEach(function(r){r.addedNodes.forEach(function(n){if(n.nodeType===1)scan(n);});});});
+  mo.observe(document.body,{childList:true,subtree:true});
+  // Hidden order modal fields are enhanced at first open; wrapper remains full-width when shown.
+  var modal=document.getElementById('orderModal');
+  if(modal&&window.MutationObserver){var mo2=new MutationObserver(function(){scan(modal);});mo2.observe(modal,{attributes:true,attributeFilter:['class','style'],subtree:true});}
+  document.addEventListener('focusin',function(e){if(e.target&&e.target.matches&&e.target.matches(selector)){enhance(e.target);sync(e.target);}},true);
+  document.addEventListener('input',function(e){if(e.target&&e.target.id==='prepayGiftAmount')sync(e.target);},true);
+  clearZeroGift();
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+ // Existing zero-value gift history is shown blank in the edit form; stored ledger data is unchanged.
+ var oldEdit=window.editPrepayment;
+ if(typeof oldEdit==='function')window.editPrepayment=function(id){var r=oldEdit.apply(this,arguments);var g=document.getElementById('prepayGiftAmount'),a=document.getElementById('prepayAmount');if(g&&(!Number(g.value)||Number(g.value)===0))g.value='';if(a&&(!Number(a.value)||Number(a.value)===0))a.value='';if(g)g.dispatchEvent(new Event('input',{bubbles:true}));return r;};
+ // Empty order price stays empty; auto-calculated non-zero prices are preserved.
+ var oldUpdate=window.updatePrepayPanel;
+ if(typeof oldUpdate==='function')window.updatePrepayPanel=function(){var r=oldUpdate.apply(this,arguments);var price=document.getElementById('price'),use=document.getElementById('prepayUseAmount');if(price&&price.value==='0.00')price.value='';if(use&&(!price||!Number(price.value)))use.value='';return r;};
+ var v=document.querySelector('.settings-version');if(v)v.textContent='v1.7.20';
+})();
+</script>
+
+
+<script id="v1721-prepay-fresh-form-defaults">
+/* v1.7.25：充值默认计入本月；新增表单每次打开均为真正空白状态。
+   仅清理未提交的表单 DOM，不修改任何已保存账户或流水。 */
+(function () {
+  'use strict';
+  function el(id){ return document.getElementById(id); }
+  function syncClear(id){
+    var input=el(id);
+    if(!input)return;
+    var wrap=input.closest&&input.closest('.input-clear-wrap');
+    var btn=wrap&&wrap.querySelector('.input-clear-btn');
+    if(btn)btn.classList.toggle('show',!!String(input.value||'').length);
+  }
+  window.resetPrepayForm=function(){
+    ['prepayEditId','prepayClientId','prepayAmount','prepayGiftAmount','prepayNote'].forEach(function(id){
+      var input=el(id);
+      if(input){ input.value=''; input.removeAttribute('value'); input.dispatchEvent(new Event('input',{bubbles:true})); syncClear(id); }
+    });
+    var title=el('prepayFormTitle'),save=el('prepaySaveBtn'),cancel=el('prepayCancelEdit');
+    var client=el('prepayClientId'),form=el('prepayForm'),toggle=el('prepayAddToggle'),impact=el('prepayEditImpact');
+    if(title)title.textContent='新增预存';
+    if(save)save.textContent='增加预存';
+    if(cancel)cancel.style.display='none';
+    if(client)client.readOnly=false;
+    if(impact){impact.style.display='none';impact.textContent='';}
+    if(form)form.classList.remove('pf-open');
+    if(toggle)toggle.classList.remove('open');
+    if(typeof window.updatePrepayAmountPreview==='function')window.updatePrepayAmountPreview();
+  };
+  window.togglePrepayForm=function(){
+    var form=el('prepayForm'),toggle=el('prepayAddToggle');
+    if(!form)return;
+    if(form.classList.contains('pf-open')){
+      window.resetPrepayForm();
+      return;
+    }
+    // ＋号的语义固定为「新增单主」，不恢复上一次充值/编辑的临时状态。
+    window.resetPrepayForm();
+    form.classList.add('pf-open');
+    if(toggle)toggle.classList.add('open');
+    try{var client=el('prepayClientId');if(client)client.focus();}catch(e){}
+  };
+  // 充值入口只预填单主ID；实收、赠送金额保持空白，新充值默认计入本月。
+  var oldRecharge=window.rechargePrepayAccount;
+  if(typeof oldRecharge==='function'){
+    window.rechargePrepayAccount=function(clientId){
+      var id=String(clientId||'').trim();
+      if(!id)return;
+      var account=typeof window.getPrepayAccount==='function'?window.getPrepayAccount(id,false):null;
+      if(account&&account.refunded){if(typeof toast==='function')toast('该账户已退款并永久锁定，不能继续充值');return;}
+      window.resetPrepayForm();
+      var client=el('prepayClientId'),form=el('prepayForm'),toggle=el('prepayAddToggle');
+      if(client)client.value=id;
+      if(el('prepayAmount'))el('prepayAmount').value='';
+      if(el('prepayGiftAmount'))el('prepayGiftAmount').value='';
+      var title=el('prepayFormTitle'),save=el('prepaySaveBtn');
+      if(title)title.textContent='为「'+id+'」充值';
+      if(save)save.textContent='确认充值';
+      if(form)form.classList.add('pf-open');
+      if(toggle)toggle.classList.add('open');
+      if(typeof window.updatePrepayAmountPreview==='function')window.updatePrepayAmountPreview();
+      syncClear('prepayClientId');syncClear('prepayAmount');syncClear('prepayGiftAmount');
+    };
+  }
+  // 兜底：任何未填写或数值为 0 的赠送金额都以空白呈现，不改动已保存流水。
+  function enforceBlankGift(){
+    var gift=el('prepayGiftAmount');
+    if(gift&&(!String(gift.value||'').trim()||Number(gift.value)===0)){
+      gift.value='';
+      syncClear('prepayGiftAmount');
+    }
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',enforceBlankGift,{once:true});
+  else enforceBlankGift();
+  var version=document.querySelector('.settings-version');if(version)version.textContent='v1.7.25';
+})();
+</script>
+<script id="v1720-clear-dedup-version">
+(function(){var v=document.querySelector('.settings-version');if(v)v.textContent='v1.7.25';})();
+</script>
+
+<script id="v1725-manual-price-priority">
+(function(){
+'use strict';
+function byId(id){return document.getElementById(id);}
+// 手动输入订单价格后锁定金额；切换标签/需求只改变订单属性，不覆盖手动价格。
+var manualLock=false,lockedPrice='';
+document.addEventListener('input',function(e){if(e.target&&e.target.id==='price'){manualLock=true;lockedPrice=e.target.value;window.manualPriceTouched=true;if(window.pendingPricingSnapshot)window.pendingPricingSnapshot.manual=true;}},true);
+document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;
+ if(t.closest('#typePicker,#needPicker')&&manualLock){var p=byId('price');if(p)lockedPrice=p.value;setTimeout(function(){var x=byId('price');if(x){x.value=lockedPrice;x.dispatchEvent(new Event('input',{bubbles:true}));}window.manualPriceTouched=true;if(window.pendingPricingSnapshot)window.pendingPricingSnapshot.manual=true;if(typeof window.updatePrepayPanel==='function')window.updatePrepayPanel();},90);}
+ if(t.closest('#autoCalculateOrderAmount')){manualLock=false;lockedPrice='';window.manualPriceTouched=false;}
+},true);
+var oldOpen=window.openForm;window.openForm=function(){manualLock=false;lockedPrice='';if(typeof oldOpen==='function')return oldOpen.apply(this,arguments);};
+var v=document.querySelector('.settings-version');if(v)v.textContent='v1.7.25';
+
+})();
+
+</script>
+</script>
 </body>
 </html>
