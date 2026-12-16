@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<!-- 排单表 v1.7.12：近期排单与预存菜单修复；恢复日历热度 -->
+<!-- 排单表 v1.7.30：运行效率与长期数据稳定性优化 -->
 <html lang="zh-CN">
-<!-- 构建版本 v1.7.12 · 2026-12-06 -->
+<!-- 构建版本 v1.7.30 · 2026-12-17 -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Ryeong 工作台">
 <meta name="format-detection" content="telephone=no,email=no,address=no">
 <meta name="screen-orientation" content="portrait">
-<title>Ryeong 工作台 v1.7.12</title>
+<title>Ryeong 工作台 v1.7.30</title>
 <style>
 
 /* ===== 原样式区块 1 ===== */
@@ -875,7 +875,7 @@ body.multi-select-on .bottom-nav, body.multi-select-on nav.bottom-nav{ z-index: 
 }
 .range-pick-btn:active{ transform: scale(0.97); }
 .range-pick-btn.active{ background: var(--pink-600); color: #fff; border-color: var(--pink-600); }
-.section-title-hint{ font-size: 11px; color: var(--pink-400); font-weight: 700; }
+.section-title-hint{ font-size: 15px; line-height: 1; color: var(--pink-400); font-weight: 700; margin-left: 2px; vertical-align: -1px; }
 
 .field{ margin-bottom: 16px; }
 .field label{
@@ -997,7 +997,8 @@ body.multi-select-on .bottom-nav, body.multi-select-on nav.bottom-nav{ z-index: 
 .wheel-picker{
   position: relative; overflow: hidden;
   border-radius: var(--radius-md);
-  background: linear-gradient(to bottom, var(--input-bg), var(--pink-50), var(--input-bg));  border: 1.5px solid var(--pink-100);
+  background: linear-gradient(to bottom, var(--input-bg), var(--pink-50), var(--input-bg));
+  border: 1.5px solid var(--pink-100);
 }
 .wheel-picker::before, .wheel-picker::after{
   content: ""; position: absolute; left: 0; right: 0; height: 24px;
@@ -1996,7 +1997,8 @@ body.multi-select-on #view-schedule .swipe-actions{display:none !important;}
 
 .order-note-row{display:flex;align-items:stretch;gap:8px;width:100%;}
 .order-note-row textarea{flex:1;min-width:0;box-sizing:border-box;}
-.order-note-row .copy-note-btn{flex:0 0 auto;align-self:stretch;border:1px solid color-mix(in srgb,var(--pink-200) 90%,transparent)!important;border-radius:14px!important;outline:none!important;box-shadow:none!important;}.amount-qty-row{align-items:center;gap:14px;}
+.order-note-row .copy-note-btn{flex:0 0 auto;align-self:stretch;border:1px solid color-mix(in srgb,var(--pink-200) 90%,transparent)!important;border-radius:14px!important;outline:none!important;box-shadow:none!important;}
+.amount-qty-row{align-items:center;gap:14px;}
 .amount-group{flex:1;min-width:0;}
 .amount-group input#price{width:100%;box-sizing:border-box;}
 .wheel-picker.small{flex:0 0 88px;width:88px;box-sizing:border-box;border:1px solid color-mix(in srgb,var(--pink-200) 90%,transparent)!important;border-radius:16px!important;outline:none!important;box-shadow:none!important;}
@@ -2723,7 +2725,7 @@ button.btn-icon, button.modal-close, [role="button"].icon-button, .icon-only-but
 #view-priceSuite .ps-linked-entry .ps-price-field{max-width:68px!important}
 #view-priceSuite .ps-linked-entry .ps-disable{background:var(--pink-100,#f7dce7)!important;color:var(--pink-700,#a94468)!important;font-weight:700!important;min-width:38px!important;padding:6px 8px!important;opacity:1!important}
 #view-priceSuite .ps-linked-entry .ps-disable:active{background:var(--pink-200,#f2c5d7)!important}
-@media(max-width:380px){#view-priceSuite .ps-linked-entry .ps-entry-fields{grid-template-columns:minmax(0,1fr) minmax(0,56px) auto!important;gap:5px!important}#view-priceSuite .ps-linked-entry .ps-price-field{max-width:56px!important}#view-priceSuite .ps-linked-entry .ps-disable{padding:6px 6px!important;font-size:10px!important}}
+@media(max-width:380px){#view-priceSuite .ps-linked-entry .ps-entry-fields{grid-template-columns:minmax(0,1fr) minmax(0,56px) auto!important;gap:5px!important}#view-priceSuite .ps-linked-entry .ps-price-field{max-width:56px!important}}
 
 
 #view-priceSuite .ps-linked-entry .ps-entry-fields{grid-template-columns:minmax(0,1fr) 46px auto!important;gap:6px!important;align-items:center!important}
@@ -2995,6 +2997,7 @@ html:not([data-theme-default="1"]) .nav-order-btn{
   } catch(e) {}
 })();
 </script>
+
 <div class="app">
   <header class="app-header">
     <div class="header-left" onclick="openSettings(event)">
@@ -3994,7 +3997,8 @@ function buildThemeCSS(vars) {
 
   merged['normal-bg-1'] = dark ? mix(base,primary,.075) : mix(base,primary,.035);
   merged['normal-bg-2'] = dark ? mix(base,primary,.16) : mix(base,primary,.095);
-  merged['normal-border'] = merged['pink-200'];  merged['normal-text'] = merged['pink-700'];
+  merged['normal-border'] = merged['pink-200'];
+  merged['normal-text'] = merged['pink-700'];
   merged['normal-meta'] = merged['text-sub'];
   merged['normal-badge-text'] = merged['pink-600'];
 
@@ -4288,22 +4292,48 @@ async function initIDBStorage() {
 const _oldLsSet = lsSet;
 let idbWriteQueue = Promise.resolve();
 let idbLastWriteError = null;
-lsSet = function(k, v) {
-  // localStorage 始终是主数据源；IndexedDB 只做异步冗余备份。
-  const ok = _oldLsSet(k, v);
-  if (ok && IDB_OK) {
-    idbWriteQueue = idbWriteQueue.then(function() { return idbSet(k, v); }).catch(function(err) {
+// v1.7.30 性能优化：IndexedDB 备份按 key 合并待写入快照，连续保存时只保留最新值，
+// 避免历史订单较多、连续编辑时排出大量过期的整表备份任务。
+const idbPendingWrites = new Map();
+let idbDrainScheduled = false;
+function enqueueIdbWrite(k, v) {
+  if (!IDB_OK) return idbWriteQueue;
+  idbPendingWrites.set(k, v);
+  if (!idbDrainScheduled) {
+    idbDrainScheduled = true;
+    idbWriteQueue = idbWriteQueue.then(async function() {
+      while (idbPendingWrites.size) {
+        const batch = Array.from(idbPendingWrites.entries());
+        idbPendingWrites.clear();
+        for (const item of batch) {
+          try { await idbSet(item[0], item[1]); }
+          catch (err) { idbLastWriteError = err || new Error('IndexedDB write failed'); }
+        }
+      }
+      idbDrainScheduled = false;
+    }).catch(function(err) {
       idbLastWriteError = err || new Error('IndexedDB write failed');
+      idbDrainScheduled = false;
+      if (idbPendingWrites.size) {
+        const first = idbPendingWrites.entries().next().value;
+        if (first) enqueueIdbWrite(first[0], first[1]);
+      }
       return false;
     });
   }
+  return idbWriteQueue;
+}
+lsSet = function(k, v) {
+  // localStorage 始终是主数据源；IndexedDB 只做异步冗余备份。
+  const ok = _oldLsSet(k, v);
+  if (ok && IDB_OK) enqueueIdbWrite(k, v);
   return ok;
 };
 
 // 返回真正等待队列完成的 Promise。页面关闭时浏览器仍可能提前终止异步任务。
 function flushIdbWriteQueue() {
   if (!IDB_OK) return Promise.resolve(false);
-  return idbWriteQueue.then(function() { return !idbLastWriteError; });
+  return idbWriteQueue.then(function() { return idbPendingWrites.size === 0 && !idbLastWriteError; });
 }
 document.addEventListener('visibilitychange', function () {
   if (document.hidden) flushIdbWriteQueue().then(function(ok){ if(!ok) console.warn('IndexedDB 备份队列未完全写入'); });
@@ -4697,13 +4727,7 @@ function saveData() {
     keys.forEach(function(k) { window.localStorage.setItem(k, serialized[k]); });
     try { syncUsedOrderIds(); } catch(e) {}
     if (IDB_OK) {
-      keys.forEach(function(k) {
-        const value = values[k];
-        idbWriteQueue = idbWriteQueue.then(function() { return idbSet(k, value); }).catch(function(err) {
-          idbLastWriteError = err || new Error('IndexedDB write failed');
-          return false;
-        });
-      });
+      keys.forEach(function(k) { enqueueIdbWrite(k, values[k]); });
     }
     return true;
   } catch (err) {
@@ -4993,7 +5017,8 @@ function renderDeadlineSection() {
       (o.deadline ? '<div class="deadline-deadline">' + lineIcon('clock',14) + ' 截止 ' + escapeHtml(o.deadline) + '<span class="deadline-remain">· ' + remainText + '</span></div>' : '') +
     '</div>';
   }).join('');};
-  list.innerHTML=renderCards(all);}
+  list.innerHTML=renderCards(all);
+}
 
 function markDoneFromDeadline(e, id) {
   e.stopPropagation();
@@ -5992,7 +6017,8 @@ function getScheduleSortLabel(){
   return 'DDL';
 }
 
-function renderCalendar() {  var scheduleView=$('view-schedule');
+function renderCalendar() {
+  var scheduleView=$('view-schedule');
   if(scheduleView && !scheduleView.classList.contains('active')) return;
   const container = $('calendarContainer');
   if (!container) return;
@@ -6991,7 +7017,8 @@ function clearClientStatsSearch() {
   input.value = '';
   window._clientAll = false;
   renderClientStats();
-  updateClientStatsSearchClear();  try { input.focus(); } catch (e) {}
+  updateClientStatsSearchClear();
+  try { input.focus(); } catch (e) {}
 }
 
 function getCumulativePrepayTotal() {
@@ -7990,7 +8017,8 @@ function checkBackupReminder(){
     var m = $('themeSettingsModal');
     if (m) m.classList.remove('show');
     if (!document.querySelector('.modal.show')) document.body.classList.remove('lock');
-  };  var THEME_HUE_NAMES = {}; // 现在每个预设主题自带 hueName 字段，不再需要额外映射表
+  };
+  var THEME_HUE_NAMES = {}; // 现在每个预设主题自带 hueName 字段，不再需要额外映射表
   function themeDisplayName(t) {
     if (t.group === 'default') return t.name;
     return t.hueName || t.name;
@@ -8189,12 +8217,7 @@ function checkBackupReminder(){
   // 累计收入隐藏时，近 6 个月一起隐藏
   var oldRenderMonthStats=window.renderMonthStats;
   window.renderMonthStats=function(){if(!moneyVisibility.total){var box=$('monthStats');if(box){var now=new Date(),rows=[];for(var i=5;i>=0;i--){var d=new Date(now.getFullYear(),now.getMonth()-i,1);rows.push('<div class="month-row"><span class="month-label">'+(d.getMonth()+1)+'月</span><div class="month-bar-wrap"><div class="month-bar" style="width:3%"></div></div><span class="month-value">*</span></div>');}box.innerHTML=rows.join('');}return;}oldRenderMonthStats();};
-  var oldRenderIncome=window.renderIncome;
-  window.renderIncome=function(){
-    oldRenderIncome();
-    var t=$('incomeTotal');if(t)t.textContent=moneyVisibility.total?'¥'+(t.textContent.replace(/^¥/,'')):'*';
-    renderMonthStats();renderTypeStats();renderWeekStats();
-  };
+  // renderIncome 的扩展统一放在文件末尾，避免多层覆盖。
   var oldRenderPrepay=window.renderPrepay;
   window.renderPrepay=function(){oldRenderPrepay();};
 
@@ -8243,7 +8266,7 @@ function renderOutputStats(){
   const bars=arr.slice().reverse().map(function(a){const w=a.v>0?Math.max(Math.round(a.v/max*100),3):0;return '<div style="display:flex;align-items:center;gap:8px;height:19px;font-size:11px;"><span style="width:34px;color:'+(a.today?'var(--pink-600)':'var(--text-sub)')+';font-weight:'+(a.today?700:500)+'">'+(a.today?'今天':a.k.slice(5).replace('-','/'))+'</span><div style="flex:1;height:8px;border-radius:99px;background:var(--pink-50);overflow:hidden;"><div style="width:'+w+'%;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--pink-300),var(--pink-500));"></div></div><span style="width:22px;text-align:right;color:var(--text-main);font-weight:600;">'+(a.v||'')+'</span></div>';}).join('');
   const sub='font-size:11.5px;color:var(--text-sub);margin-top:4px;';
   const goal=Number(localStorage.getItem('outputMonthGoal'))||0,gp=goal>0?Math.min(100,Math.round(month/goal*100)):0;
-  const goalHtml='<div class="out-goal" style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--pink-200);">'+(goal>0?'<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--pink-700);"><span>本月目标 '+month+' / '+goal+' 张</span><span>'+gp+'%</span></div><div style="height:7px;border-radius:99px;background:var(--pink-100);margin:6px 0 8px;overflow:hidden;"><i style="display:block;height:100%;width:'+gp+'%;background:linear-gradient(90deg,var(--pink-300),var(--pink-600));"></i></div>':'')+'<div style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--text-sub);">每月目标 <input type="number" min="0" value="'+(goal||'')+'" placeholder="张数" onchange="setOutputGoal(this.value)" style="width:72px;padding:4px 8px;border:1px solid var(--pink-200);border-radius:8px;font-size:12px;"> 张</div></div>';
+  const goalHtml='<div class="out-goal" style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--pink-200);">'+(goal>0?'<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--pink-700);"><span>本月目标 '+month+' / '+goal+' 张</span><span>'+gp+'%</span></div><div style="height:7px;border-radius:99px;background:var(--pink-100);margin:6px 0 8px;overflow:hidden;"><i style="display:block;height:100%;width:'+gp+'%;background:linear-gradient(90deg,var(--pink-300),var(--pink-600));"></i></div>':'')+'<div style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--text-sub);">每月目标 <input class="no-clear" type="number" min="0" value="'+(goal||'')+'" placeholder="张数" onchange="setOutputGoal(this.value)" style="width:72px;padding:4px 8px;border:1px solid var(--pink-200);border-radius:8px;font-size:12px;"> 张</div></div>';
   box.innerHTML='<div style="display:flex;align-items:baseline;gap:6px;"><span style="font-size:26px;font-weight:700;color:var(--pink-600);">'+cur+'</span><span style="font-size:12px;color:var(--text-sub);">张 · 日均 '+(cur/days).toFixed(1)+' 张</span></div>'
    +(cmp?'<div style="'+sub+'">'+cmp+'</div>':'')
    +'<div class="out-bars" style="margin:10px 0 4px;">'+bars+'</div>'
@@ -8251,7 +8274,7 @@ function renderOutputStats(){
    +'<div class="out-est" style="'+sub+'">'+est+'</div>'
    +(warn?'<div class="out-est" style="font-size:11.5px;color:var(--amber);margin-top:4px;font-weight:600;">'+warn+'</div>':'')+goalHtml;
 }
-(function(){const _ri=renderIncome;renderIncome=function(){const r=_ri.apply(this,arguments);try{renderOutputStats();renderYearStats();renderClientStats();}catch(e){}return r;};})();
+/* renderIncome 的统计扩展已合并到最终包装器。 */
 
 /* ===== 排单表正/倒序 ===== */
 let scheduleOrderDir=localStorage.getItem('scheduleOrderDir')==='asc'?'asc':'desc';
@@ -8853,12 +8876,21 @@ function renderPureOrderAmount(){
 }
 var rw=window.renderWorkspace;
 if(typeof rw==='function')window.renderWorkspace=function(){rw();renderPureOrderAmount();};
-var ri=window.renderIncome;
-if(typeof ri==='function')window.renderIncome=function(){ri();renderPureOrderAmount();};
+var baseRenderIncome=window.renderIncome;
+if(typeof baseRenderIncome==='function')window.renderIncome=function(){
+  var result=baseRenderIncome.apply(this,arguments);
+  var totalEl=$('incomeTotal');
+  if(totalEl)totalEl.textContent=moneyVisibility.total?'¥'+String(totalEl.textContent||'').replace(/^¥/,''):'*';
+  // 保留原有统计刷新顺序；月份统计仍由原有隐藏金额逻辑接管。
+  renderMonthStats();renderTypeStats();renderWeekStats();
+  try{renderOutputStats();renderYearStats();renderClientStats();}catch(e){}
+  renderPureOrderAmount();
+  return result;
+};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',renderPureOrderAmount);else renderPureOrderAmount();
 
 /* 更新版本标识。 */
-var version=document.querySelector('.settings-version');if(version)version.textContent='v1.7.11';
+var version=document.querySelector('.settings-version');if(version)version.textContent='v1.7.30';
 })();
 
 
@@ -8989,7 +9021,8 @@ window.saveOrder=function(){
     modal.classList.add('show');document.body.classList.add('lock');return;
   }
   if(method && !window.__skipPaymentModal)method.value='';
-  paymentConfirmed=true;  try{return previousSave.apply(this,arguments);}finally{paymentConfirmed=false;}
+  paymentConfirmed=true;
+  try{return previousSave.apply(this,arguments);}finally{paymentConfirmed=false;}
 };
 
 /* 隐藏旧的内嵌支付选项与手动抵扣入口，避免和弹窗产生两套支付流程。 */
@@ -9423,7 +9456,7 @@ var version=document.querySelector('.settings-version');if(version)version.textC
   document.addEventListener('DOMContentLoaded',function(){removeInlinePaymentUI();render();});
   if(document.readyState!=='loading'){removeInlinePaymentUI();render();}
   /* 页面跨午夜打开时自动刷新当天的目标与完成状态。 */
-  setInterval(function(){render();},60000);
+  setInterval(function(){if(!document.hidden)render();},60000);
 })();
 
 
@@ -9569,7 +9602,7 @@ button:focus-visible, [role="button"]:focus-visible, input:focus-visible, textar
 }
 
 /* 旧页面先退出，退出完成后才挂载新页面，避免交叉淡化残影。 */
-.view{ display: none; }
+
 .view.active{ display: block; animation: none !important; }
 .view.is-leaving, .view.is-entering{ display: none !important; animation: none !important; }
 
@@ -9690,19 +9723,16 @@ input, textarea, button, .nav-item{ font-family: inherit; }
 
 <style id="v1712-recent-prepay-calendar-fixes">
 /* 近期排单固定展示近7天，不提供折叠或日期范围入口 */
-.recent-orders-title{display:flex;align-items:center;gap:8px;min-width:0;}
-.recent-title-text{min-width:0;flex:0 1 auto;}
-.recent-order-count{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--ui-accent-soft);color:var(--ui-accent);display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:750;flex:0 0 auto;}
+
+
+
 /* 账户级更多按钮保留胶囊轮廓，但高度压低 */
 .prepay-account-actions .prepay-more-btn{width:42px!important;min-width:42px!important;height:24px!important;min-height:24px!important;padding:0 8px!important;border-radius:999px!important;}
 .prepay-account-actions .prepay-more-btn .line-icon{width:15px!important;height:15px!important;}
 /* 单条记录使用铅笔图标作为菜单入口，具体操作收纳在菜单中 */
-.prepay-record-actions{display:flex;align-items:center;justify-content:flex-end;flex-shrink:0;margin:0;}
 .prepay-record-actions .prepay-record-more-btn{width:30px!important;min-width:30px!important;height:26px!important;min-height:26px!important;padding:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;border:1px solid var(--ui-border)!important;border-radius:9px!important;background:var(--ui-accent-soft)!important;color:var(--ui-accent)!important;}
 .prepay-record-actions .prepay-record-more-btn .line-icon{width:16px!important;height:16px!important;color:var(--ui-accent)!important;}
-.prepay-record-more-menu{right:0;bottom:calc(100% + 6px);min-width:126px;}
 .prepay-record-more-menu .record-count-toggle{color:var(--ui-accent)!important;}
-.prepay-record-more-menu .record-count-toggle.off{color:var(--text-sub)!important;}
 /* 日历热度按数量映射到当前主题强调色；数量越多，日期底色越深 */
 .calendar-day.today,.calendar-day.selected{background:linear-gradient(135deg,var(--pink-300),var(--pink-500));}
 .calendar-day.selected{background:linear-gradient(135deg,var(--ui-accent),color-mix(in srgb,var(--ui-accent) 72%,var(--text-main)))!important;}
@@ -9912,7 +9942,7 @@ input, textarea, button, .nav-item{ font-family: inherit; }
 
 
 <script id="v1721-prepay-fresh-form-defaults">
-/* v1.7.25：充值默认计入本月；新增表单每次打开均为真正空白状态。
+/* v1.7.27：充值默认计入本月；新增表单每次打开均为真正空白状态。
    仅清理未提交的表单 DOM，不修改任何已保存账户或流水。 */
 (function () {
   'use strict';
@@ -9985,11 +10015,12 @@ input, textarea, button, .nav-item{ font-family: inherit; }
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',enforceBlankGift,{once:true});
   else enforceBlankGift();
-  var version=document.querySelector('.settings-version');if(version)version.textContent='v1.7.25';
+  var version=document.querySelector('.settings-version');if(version)version.textContent='v1.7.30';
 })();
 </script>
+
 <script id="v1720-clear-dedup-version">
-(function(){var v=document.querySelector('.settings-version');if(v)v.textContent='v1.7.25';})();
+(function(){var v=document.querySelector('.settings-version');if(v)v.textContent='v1.7.30';})();
 </script>
 
 <script id="v1725-manual-price-priority">
@@ -10004,7 +10035,7 @@ document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)r
  if(t.closest('#autoCalculateOrderAmount')){manualLock=false;lockedPrice='';window.manualPriceTouched=false;}
 },true);
 var oldOpen=window.openForm;window.openForm=function(){manualLock=false;lockedPrice='';if(typeof oldOpen==='function')return oldOpen.apply(this,arguments);};
-var v=document.querySelector('.settings-version');if(v)v.textContent='v1.7.25';
+var v=document.querySelector('.settings-version');if(v)v.textContent='v1.7.30';
 
 })();
 
