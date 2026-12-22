@@ -1,18 +1,19 @@
 <!DOCTYPE html>
-<!-- 排单表 v1.7.30：运行效率与长期数据稳定性优化 -->
+<!-- 排单表 v1.7.33：系统主题与应用主题解耦 -->
 <html lang="zh-CN">
-<!-- 构建版本 v1.7.30 · 2026-12-17 -->
+<!-- 构建版本 v1.7.33 · 2026-12-23 -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#fff7fa">
+<meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Ryeong 工作台">
 <meta name="format-detection" content="telephone=no,email=no,address=no">
 <meta name="screen-orientation" content="portrait">
-<title>Ryeong 工作台 v1.7.30</title>
+<title>Ryeong 工作台 v1.7.33</title>
 <style>
 
 /* ===== 原样式区块 1 ===== */
@@ -63,8 +64,21 @@
   --status-normal-dot: #a3c9a3;
   --status-completed-dot: #c9b3be;
 }
+/* 系统外观与应用主题解耦：禁止浏览器按 Android/iOS 系统深色模式重映射页面颜色。
+   应用自身的主题变量仍由 loadThemeState/applyThemeVars 控制。 */
+:root, html, body, input, textarea, select, button {
+  color-scheme: only light;
+  forced-color-adjust: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root, html, body, input, textarea, select, button {
+    color-scheme: only light !important;
+    forced-color-adjust: none !important;
+  }
+}
 *{ box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html{
+  color-scheme: light;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   height: 100%;
@@ -84,7 +98,7 @@ body{
   -webkit-touch-callout: none;
 }
 body.lock{ overflow: hidden; }
-input, textarea{ -webkit-user-select: text; user-select: text; }
+input, textarea{ -webkit-user-select: text; user-select: text; color-scheme: light; }
 
 
 .app{
@@ -7136,6 +7150,7 @@ function renderPrepay() {
           '<div class="prepay-more-wrap">' +
           '<button type="button" class="prepay-more-btn" aria-label="更多操作" title="更多操作" aria-haspopup="true" aria-expanded="false" onclick="togglePrepayMore(this,event)">' + lineIcon('more',16) + '</button>' +
           '<div class="prepay-more-menu" hidden>' +
+          '<button type="button" onclick="closePrepayMore(this);renamePrepayClient(\'' + escapeHtml(a.clientId) + '\')">修改单主ID</button>' +
           (a.archived ? '<button type="button" onclick="closePrepayMore(this);togglePrepayArchived(\'' + escapeHtml(a.clientId) + '\')">恢复归档</button>' :
             '<button type="button" onclick="closePrepayMore(this);clearPrepayBalance(\'' + escapeHtml(a.clientId) + '\')"' + (Number(a.balance) <= 0 ? ' disabled' : '') + '>清空预存</button>' +
             (Number(a.balance) > 0 ? '<button type="button" onclick="closePrepayMore(this);refundPrepayAccount(\'' + escapeHtml(a.clientId) + '\')">退款</button>' : '') +
@@ -9887,9 +9902,11 @@ input, textarea, button, .nav-item{ font-family: inherit; }
 <style id="v1718-input-clear-and-empty-money-style">
 .input-clear-wrap{position:relative!important;display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;flex:1 1 100%!important;}
 .input-clear-wrap>input,.input-clear-wrap>textarea{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;padding-right:38px!important;}
-.input-clear-btn{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:23px;height:23px;padding:0;border:0;border-radius:50%;background:rgba(120,130,140,.14);color:var(--text-sub,#89939c);font:600 17px/22px -apple-system,BlinkMacSystemFont,sans-serif;text-align:center;cursor:pointer;display:none!important;z-index:5;touch-action:manipulation;}
+.input-clear-btn{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:42px;height:42px;min-width:42px;min-height:42px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--text-sub,#89939c);font:600 21px/42px -apple-system,BlinkMacSystemFont,sans-serif;text-align:center;cursor:pointer;display:none!important;z-index:30;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-appearance:none;appearance:none;pointer-events:auto;user-select:none;}
 .input-clear-btn.show{display:block!important;}
-.input-clear-btn:active{background:rgba(120,130,140,.25);color:var(--text-main,#444);}
+.input-clear-btn:active{background:rgba(120,130,140,.18);color:var(--text-main,#444);}
+.input-clear-wrap>input,.input-clear-wrap>textarea{padding-right:49px!important;}
+.input-clear-btn.show{display:block!important;}
 </style>
 <script id="v1718-input-clear-and-empty-money-script">
 (function(){
@@ -9912,7 +9929,10 @@ input, textarea, button, .nav-item{ font-family: inherit; }
   var w=document.createElement('span');w.className='input-clear-wrap';
   parent.insertBefore(w,el);w.appendChild(el);
   var b=document.createElement('button');b.type='button';b.className='input-clear-btn';b.setAttribute('aria-label','清空输入内容');b.title='清空';b.textContent='×';w.appendChild(b);
-  b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();el.value='';el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));sync(el);try{el.focus();}catch(_){} });
+  function clearInput(e){if(e){e.preventDefault();e.stopPropagation();}if(!el.value)return;el.value='';el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));sync(el);try{el.focus({preventScroll:true});}catch(_){try{el.focus();}catch(__){}}}
+  // iOS 对小型绝对定位按钮的 click 命中不稳定；在 pointerdown 阶段直接响应。
+  b.addEventListener('pointerdown',clearInput,{passive:false});
+  b.addEventListener('click',clearInput);
   el.addEventListener('input',function(){sync(el);});el.addEventListener('change',function(){sync(el);});
   sync(el);
  }
@@ -10041,5 +10061,65 @@ var v=document.querySelector('.settings-version');if(v)v.textContent='v1.7.30';
 
 </script>
 </script>
+
+<script id="v1731-prepay-client-id-migration">
+(function(){
+ 'use strict';
+ window.renamePrepayClient = async function(oldId){
+  oldId=String(oldId||'').trim();
+  if(!oldId)return;
+  var account=Array.isArray(prepayAccounts)?prepayAccounts.find(function(a){return a&&String(a.clientId)===oldId;}):null;
+  if(!account){toast('找不到这个预存单主');return;}
+  var nextId=window.prompt('请输入新的单主ID',oldId);
+  if(nextId===null)return;
+  nextId=String(nextId).trim();
+  if(!nextId){toast('单主ID不能为空');return;}
+  if(nextId===oldId){toast('新旧单主ID相同');return;}
+  if(prepayAccounts.some(function(a){return a&&String(a.clientId)===nextId;})){
+    toast('这个单主ID已经存在，不能合并或覆盖');return;
+  }
+  var ok=await uiConfirm('确认将单主ID「'+oldId+'」修改为「'+nextId+'」？\n关联订单、历史预存流水及回收站记录都会同步修改，金额不变。',{okText:'确认修改'});
+  if(!ok)return;
+  // 先留内存快照；若持久化失败，恢复内存，避免出现半迁移状态。
+  var backup={orders:JSON.stringify(orders),trash:JSON.stringify(trash),accounts:JSON.stringify(prepayAccounts),ledger:JSON.stringify(prepayLedger),prepayTrash:JSON.stringify(prepayTrash)};
+  try{
+   account.clientId=nextId;
+   [orders,trash].forEach(function(arr){
+    (arr||[]).forEach(function(item){
+     var o=item&&item.order?item.order:item;
+     if(!o)return;
+     if(String(o.clientId||'')===oldId)o.clientId=nextId;
+     if(String(o.prepayClientId||'')===oldId)o.prepayClientId=nextId;
+    });
+   });
+   (prepayLedger||[]).forEach(function(l){if(l&&String(l.clientId||'')===oldId)l.clientId=nextId;});
+   (prepayTrash||[]).forEach(function(t){
+    if(!t)return;
+    if(String(t.clientId||'')===oldId)t.clientId=nextId;
+    if(t.account&&String(t.account.clientId||'')===oldId)t.account.clientId=nextId;
+    if(t.log&&String(t.log.clientId||'')===oldId)t.log.clientId=nextId;
+   });
+   try{
+    var oldCollapsed='prepayHistoryCollapsed_'+oldId;
+    var collapsed=localStorage.getItem(oldCollapsed);
+    if(collapsed!==null){localStorage.setItem('prepayHistoryCollapsed_'+nextId,collapsed);localStorage.removeItem(oldCollapsed);}
+   }catch(e){}
+   if(!saveData()){
+    orders=JSON.parse(backup.orders);trash=JSON.parse(backup.trash);
+    prepayAccounts=JSON.parse(backup.accounts);prepayLedger=JSON.parse(backup.ledger);prepayTrash=JSON.parse(backup.prepayTrash);
+    return;
+   }
+   if(typeof refreshAll==='function')refreshAll();
+   toast('单主ID及关联记录已同步修改 ✓');
+  }catch(err){
+   orders=JSON.parse(backup.orders);trash=JSON.parse(backup.trash);
+   prepayAccounts=JSON.parse(backup.accounts);prepayLedger=JSON.parse(backup.ledger);prepayTrash=JSON.parse(backup.prepayTrash);
+   toast('修改失败，原数据已恢复');
+  }
+ };
+ var v=document.querySelector('.settings-version');if(v)v.textContent='v1.7.31';
+})();
+</script>
+
 </body>
 </html>
