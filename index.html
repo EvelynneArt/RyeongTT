@@ -3400,6 +3400,20 @@ html:not([data-theme-default="1"]) .nav-order-btn{
   </div>
 </div>
 
+<div class="modal center" id="renamePrepayClientModal" onclick="if(event.target===this)closeRenamePrepayClient(false)">
+  <div class="modal-content">
+    <div class="confirm-text" style="margin-bottom:14px;">修改单主ID</div>
+    <div class="field" style="margin-bottom:16px;text-align:left;">
+      <label for="renamePrepayClientInput">新的单主ID</label>
+      <input id="renamePrepayClientInput" type="text" placeholder="请输入新的单主ID" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    </div>
+    <div class="modal-actions" style="margin-top:0;">
+      <button type="button" class="btn-cancel" onclick="closeRenamePrepayClient(false)">取消</button>
+      <button type="button" class="btn-save" onclick="closeRenamePrepayClient(true)">确定</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal center" id="typeStatsRangeModal">
   <div class="modal-content">
     <div class="confirm-text" style="margin-bottom:14px;">类型分布统计范围</div>
@@ -4441,6 +4455,38 @@ function closeConfirm(val) {
     const r = _confirmResolve;
     _confirmResolve = null;
     r(val);
+  }
+}
+
+/* ========== 网页内输入弹窗 ========== */
+let _renamePrepayClientResolve = null;
+function uiRenamePrepayClientPrompt(defaultValue) {
+  return new Promise(function(resolve) {
+    if (_renamePrepayClientResolve) {
+      _renamePrepayClientResolve(null);
+      _renamePrepayClientResolve = null;
+    }
+    _renamePrepayClientResolve = resolve;
+    const input = $('renamePrepayClientInput');
+    if (input) input.value = String(defaultValue == null ? '' : defaultValue);
+    const modal = $('renamePrepayClientModal');
+    if (modal) modal.classList.add('show');
+    document.body.classList.add('lock');
+    setTimeout(function() {
+      if (input) { input.focus(); input.select(); }
+    }, 80);
+  });
+}
+
+function closeRenamePrepayClient(submit) {
+  const modal = $('renamePrepayClientModal');
+  const input = $('renamePrepayClientInput');
+  if (modal) modal.classList.remove('show');
+  if (!document.querySelector('.modal.show')) document.body.classList.remove('lock');
+  if (_renamePrepayClientResolve) {
+    const resolve = _renamePrepayClientResolve;
+    _renamePrepayClientResolve = null;
+    resolve(submit ? (input ? input.value : '') : null);
   }
 }
 
@@ -10070,7 +10116,7 @@ var v=document.querySelector('.settings-version');if(v)v.textContent='v1.7.30';
   if(!oldId)return;
   var account=Array.isArray(prepayAccounts)?prepayAccounts.find(function(a){return a&&String(a.clientId)===oldId;}):null;
   if(!account){toast('找不到这个预存单主');return;}
-  var nextId=window.prompt('请输入新的单主ID',oldId);
+  var nextId=await uiRenamePrepayClientPrompt(oldId);
   if(nextId===null)return;
   nextId=String(nextId).trim();
   if(!nextId){toast('单主ID不能为空');return;}
@@ -10119,6 +10165,10 @@ var v=document.querySelector('.settings-version');if(v)v.textContent='v1.7.30';
  };
  var v=document.querySelector('.settings-version');if(v)v.textContent='v1.7.31';
 })();
+</script>
+
+<script id="v1734-prepay-client-id-custom-prompt">
+(function(){var v=document.querySelector('.settings-version');if(v)v.textContent='v1.7.34';})();
 </script>
 
 </body>
