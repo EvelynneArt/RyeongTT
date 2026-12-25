@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<!-- 排单表 v1.7.33：系统主题与应用主题解耦 -->
+<!-- 排单表 v1.7.36：每日结算动画与点击重播修复版 -->
 <html lang="zh-CN">
-<!-- 构建版本 v1.7.33 · 2026-12-23 -->
+<!-- 构建版本 v1.7.36 · 2026-12-25 -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="Ryeong 工作台">
 <meta name="format-detection" content="telephone=no,email=no,address=no">
 <meta name="screen-orientation" content="portrait">
-<title>Ryeong 工作台 v1.7.33</title>
+<title>Ryeong 工作台 v1.7.36</title>
 <style>
 
 /* ===== 原样式区块 1 ===== */
@@ -2818,7 +2818,7 @@ html .stat-line.peak .sl-bar{background:linear-gradient(90deg,var(--pink-300),va
 @keyframes toBubble{0%{transform:translateY(10px) scale(.3);opacity:0}35%{opacity:1}100%{transform:translateY(-22px) scale(1.25);opacity:0}}
 @keyframes toTextIn{from{transform:translateY(7px);opacity:0}to{transform:translateY(0);opacity:1}}
 @keyframes toCardGlow{0%{box-shadow:0 0 0 rgba(240,120,160,0)}45%{box-shadow:0 0 0 5px var(--pink-50)}100%{box-shadow:0 0 0 rgba(240,120,160,0)}}
-@media(prefers-reduced-motion:reduce){#todayOverview .to-drink.is-animate *, #todayOverview.today-overview-complete, #todayOverview .to-cup.replay{animation:none!important}}
+@media(prefers-reduced-motion:reduce){#todayOverview.today-overview-complete{animation:none!important}}
 
 
 .modal{background:rgba(35,25,30,.38)!important;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);}
@@ -3400,20 +3400,6 @@ html:not([data-theme-default="1"]) .nav-order-btn{
   </div>
 </div>
 
-<div class="modal center" id="renamePrepayClientModal" onclick="if(event.target===this)closeRenamePrepayClient(false)">
-  <div class="modal-content">
-    <div class="confirm-text" style="margin-bottom:14px;">修改单主ID</div>
-    <div class="field" style="margin-bottom:16px;text-align:left;">
-      <label for="renamePrepayClientInput">新的单主ID</label>
-      <input id="renamePrepayClientInput" type="text" placeholder="请输入新的单主ID" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
-    </div>
-    <div class="modal-actions" style="margin-top:0;">
-      <button type="button" class="btn-cancel" onclick="closeRenamePrepayClient(false)">取消</button>
-      <button type="button" class="btn-save" onclick="closeRenamePrepayClient(true)">确定</button>
-    </div>
-  </div>
-</div>
-
 <div class="modal center" id="typeStatsRangeModal">
   <div class="modal-content">
     <div class="confirm-text" style="margin-bottom:14px;">类型分布统计范围</div>
@@ -3502,7 +3488,7 @@ html:not([data-theme-default="1"]) .nav-order-btn{
 <div class="modal" id="settingsModal">
   <div class="modal-content">
     <div class="modal-header">
-      <h2><svg class="line-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19 13.5a7.5 7.5 0 0 0 0-3l2-1.2-2-3.4-2.2.8a7.5 7.5 0 0 0-2.6-1.5L14 3h-4l-.3 2.2a7.5 7.5 0 0 0-2.6 1.5l-2.2-.8-2 3.4 2 1.2a7.5 7.5 0 0 0 0 3l-2 1.2 2 3.4 2.2-.8a7.5 7.5 0 0 0 2.6 1.5L10 21h4l.3-2.2a7.5 7.5 0 0 0 2.6-1.5l2.2.8 2-3.4z"/></svg> 设置 <span class="settings-version">v1.7.04</span></h2>
+      <h2><svg class="line-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19 13.5a7.5 7.5 0 0 0 0-3l2-1.2-2-3.4-2.2.8a7.5 7.5 0 0 0-2.6-1.5L14 3h-4l-.3 2.2a7.5 7.5 0 0 0-2.6 1.5l-2.2-.8-2 3.4 2 1.2a7.5 7.5 0 0 0 0 3l-2 1.2 2 3.4 2.2-.8a7.5 7.5 0 0 0 2.6 1.5L10 21h4l.3-2.2a7.5 7.5 0 0 0 2.6-1.5l2.2.8 2-3.4z"/></svg> 设置 <span class="settings-version">v1.7.36</span></h2>
       <button class="modal-close" onclick="closeSettings()">←</button>
     </div>
 
@@ -4455,38 +4441,6 @@ function closeConfirm(val) {
     const r = _confirmResolve;
     _confirmResolve = null;
     r(val);
-  }
-}
-
-/* ========== 网页内输入弹窗 ========== */
-let _renamePrepayClientResolve = null;
-function uiRenamePrepayClientPrompt(defaultValue) {
-  return new Promise(function(resolve) {
-    if (_renamePrepayClientResolve) {
-      _renamePrepayClientResolve(null);
-      _renamePrepayClientResolve = null;
-    }
-    _renamePrepayClientResolve = resolve;
-    const input = $('renamePrepayClientInput');
-    if (input) input.value = String(defaultValue == null ? '' : defaultValue);
-    const modal = $('renamePrepayClientModal');
-    if (modal) modal.classList.add('show');
-    document.body.classList.add('lock');
-    setTimeout(function() {
-      if (input) { input.focus(); input.select(); }
-    }, 80);
-  });
-}
-
-function closeRenamePrepayClient(submit) {
-  const modal = $('renamePrepayClientModal');
-  const input = $('renamePrepayClientInput');
-  if (modal) modal.classList.remove('show');
-  if (!document.querySelector('.modal.show')) document.body.classList.remove('lock');
-  if (_renamePrepayClientResolve) {
-    const resolve = _renamePrepayClientResolve;
-    _renamePrepayClientResolve = null;
-    resolve(submit ? (input ? input.value : '') : null);
   }
 }
 
@@ -8951,7 +8905,7 @@ if(typeof baseRenderIncome==='function')window.renderIncome=function(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',renderPureOrderAmount);else renderPureOrderAmount();
 
 /* 更新版本标识。 */
-var version=document.querySelector('.settings-version');if(version)version.textContent='v1.7.30';
+var version=document.querySelector('.settings-version');if(version)version.textContent='v1.7.36';
 })();
 
 
@@ -9088,7 +9042,7 @@ window.saveOrder=function(){
 
 /* 隐藏旧的内嵌支付选项与手动抵扣入口，避免和弹窗产生两套支付流程。 */
 
-var version=document.querySelector('.settings-version');if(version)version.textContent='v1.7.11';
+var version=document.querySelector('.settings-version');if(version)version.textContent='v1.7.36';
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setMethodOptions();window.updatePrepayPanel();});
 else{setMethodOptions();window.updatePrepayPanel();}
 })();
@@ -9175,7 +9129,7 @@ ensureAutoButton();
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ensureAutoButton);
 
 /* 版本号 */
-var version=document.querySelector('.settings-version');if(version)version.textContent='v1.7.11';
+var version=document.querySelector('.settings-version');if(version)version.textContent='v1.7.36';
 })();
 
 
@@ -9381,7 +9335,20 @@ var version=document.querySelector('.settings-version');if(version)version.textC
       if(showSchedule)nav+='<button type="button" class="to-action" data-view="schedule">今日日程</button>';
       if(showGoal)nav+='<button type="button" class="to-action" data-view="goal">每日计划</button>';
       el.innerHTML='<div class="'+drinkAnimationClass+'"><span class="to-cup" role="button" tabindex="0" aria-label="重新播放饮品动画">'+drinkIconSvg(day)+'<i class="to-bubble b1"></i><i class="to-bubble b2"></i><i class="to-bubble b3"></i></span><span class="to-drink-copy"><b>今天的任务完成了！</b><small>喝杯'+drinkText(day)+'奖励一下自己</small></span><span class="to-check">✓</span></div><div class="to-sub to-complete-nav">'+nav+'</div>';
-      var cup=el.querySelector('.to-cup');if(cup){var replay=function(e){if(e){e.preventDefault();e.stopPropagation();}cup.classList.remove('replay');void cup.offsetWidth;cup.classList.add('replay');};cup.addEventListener('click',replay);cup.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){replay(e);}});}
+      var cup=el.querySelector('.to-cup');if(cup){
+        var replay=function(e){
+          if(e){e.preventDefault();e.stopPropagation();}
+          // 首次自动播放类会持续留在 DOM 中，优先级高于 replay，导致后续点击无法重新触发动画。
+          // 手动重播时先移除首次播放类，再强制重排并重新添加 replay。
+          var drink=cup.closest('.to-drink');
+          if(drink)drink.classList.remove('is-animate');
+          cup.classList.remove('replay');
+          void cup.offsetWidth;
+          cup.classList.add('replay');
+        };
+        cup.addEventListener('click',replay);
+        cup.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){replay(e);}});
+      }
       el.querySelectorAll('[data-view]').forEach(function(btn){btn.addEventListener('click',function(e){e.stopPropagation();safeSet(MODE_KEY,btn.getAttribute('data-view'));safeSet(LAST_MODE_KEY,btn.getAttribute('data-view'));render();});});
       el.onclick=function(e){if(e.target&&e.target.closest&&e.target.closest('button,.to-cup'))return;};
       el.title='任务已完成';return;
@@ -9552,7 +9519,7 @@ var version=document.querySelector('.settings-version');if(version)version.textC
   document.addEventListener('change',function(e){if(e.target&&e.target.id==='usePrepay')update();});
   var oldOpen=window.openForm;if(typeof oldOpen==='function')window.openForm=function(){var r=oldOpen.apply(this,arguments);setTimeout(update,0);return r;};
   document.addEventListener('DOMContentLoaded',update);if(document.readyState!=='loading')update();
-    var version=document.querySelector('.settings-version');if(version)version.textContent='v1.7.11';
+    var version=document.querySelector('.settings-version');if(version)version.textContent='v1.7.36';
 })();
 
 
@@ -9593,6 +9560,7 @@ var version=document.querySelector('.settings-version');if(version)version.textC
 #todayOverview .to-head .to-title{min-width:0;}
 #todayOverview .to-sub{line-height:1.45;}
 #todayOverview .to-cup:focus-visible{outline:2px solid var(--pink-500);outline-offset:3px;}
+#todayOverview .to-cup{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;}
 </style>
 
 <style id="v1704-visual-interaction-system">
@@ -9710,6 +9678,14 @@ input, textarea, button, .nav-item{ font-family: inherit; }
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
   }
+}
+/* 每日结算的饮品动画属于用户主动触发的核心反馈，保留正常播放与点击重播。 */
+@media (prefers-reduced-motion: reduce) {
+  #todayOverview .to-drink.is-animate .to-cup,
+  #todayOverview .to-cup.replay { animation-duration: .72s !important; animation-iteration-count: 1 !important; }
+  #todayOverview .to-drink.is-animate .to-bubble,
+  #todayOverview .to-cup.replay .to-bubble { animation-duration: 1s !important; animation-iteration-count: 1 !important; }
+  #todayOverview .to-drink.is-animate .to-drink-copy { animation-duration: .55s !important; animation-iteration-count: 1 !important; }
 }
 
 /* v1.7.09：双指标预存汇总与分批订单列表，保持当前主题色变量 */
@@ -9937,7 +9913,7 @@ input, textarea, button, .nav-item{ font-family: inherit; }
   document.addEventListener('input',function(e){if(e.target&&e.target.id==='clientId')window.updatePrepayPanel();if(e.target&&e.target.id==='price')window.updatePrepayPanel();});
   document.addEventListener('change',function(e){if(e.target&&e.target.id==='usePrepay')window.updatePrepayPanel();});
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){window.updatePrepayPanel();});else window.updatePrepayPanel();
-  var version=document.querySelector('.settings-version');if(version)version.textContent='v1.7.20';
+  var version=document.querySelector('.settings-version');if(version)version.textContent='v1.7.36';
 })();
 </script>
 
@@ -9953,6 +9929,30 @@ input, textarea, button, .nav-item{ font-family: inherit; }
 .input-clear-btn:active{background:rgba(120,130,140,.18);color:var(--text-main,#444);}
 .input-clear-wrap>input,.input-clear-wrap>textarea{padding-right:49px!important;}
 .input-clear-btn.show{display:block!important;}
+
+/* v1.7.34：订单/预存设置中的预存提醒恢复横向排列 */
+#orderSettingsModal .settings-card > .nav-toggle-row{
+  display:flex !important;
+  flex-direction:row !important;
+  align-items:center !important;
+  justify-content:space-between !important;
+  flex-wrap:nowrap !important;
+  gap:12px !important;
+}
+#orderSettingsModal .settings-card > .nav-toggle-row .settings-label{
+  display:block !important;
+  flex:1 1 auto !important;
+  width:auto !important;
+  min-width:0 !important;
+  white-space:nowrap !important;
+}
+#orderSettingsModal .settings-card > .nav-toggle-row input.ui-num{
+  display:block !important;
+  flex:0 0 70px !important;
+  width:70px !important;
+  min-width:70px !important;
+  margin:0 0 0 auto !important;
+}
 </style>
 <script id="v1718-input-clear-and-empty-money-script">
 (function(){
@@ -9967,7 +9967,15 @@ input, textarea, button, .nav-item{ font-family: inherit; }
    return /clear|清空|清除/i.test(meta);
   });
  }
- function eligible(el){return el&&el.matches&&el.matches(selector)&&!el.disabled&&!el.readOnly&&!el.closest('#view-priceSuite')&&!el.closest('.input-clear-wrap')&&!el.classList.contains('no-clear')&&el.type!=='hidden'&&!hasDedicatedClear(el);}
+ function eligible(el){
+  if(!el||!el.matches||!el.matches(selector)||el.disabled||el.readOnly||el.type==='hidden')return false;
+  if(el.closest('#view-priceSuite')||el.closest('.input-clear-wrap')||el.classList.contains('no-clear')||hasDedicatedClear(el))return false;
+  // 小尺寸金额/编号输入框不显示快捷清除键；仅较长输入框（如排单搜索栏）启用。
+  if(/^(prepayClientId|prepayAmount|prepayGiftAmount)$/.test(el.id||''))return false;
+  var rect=el.getBoundingClientRect();
+  if(rect.width<180)return false;
+  return true;
+ }
  function sync(el){var w=el&&el.closest?el.closest('.input-clear-wrap'):null;if(!w)return;var b=w.querySelector('.input-clear-btn');if(b)b.classList.toggle('show',String(el.value||'').length>0&&!el.disabled&&!el.readOnly);}
  function enhance(el){
   if(!eligible(el))return;
@@ -10002,7 +10010,7 @@ input, textarea, button, .nav-item{ font-family: inherit; }
  // Empty order price stays empty; auto-calculated non-zero prices are preserved.
  var oldUpdate=window.updatePrepayPanel;
  if(typeof oldUpdate==='function')window.updatePrepayPanel=function(){var r=oldUpdate.apply(this,arguments);var price=document.getElementById('price'),use=document.getElementById('prepayUseAmount');if(price&&price.value==='0.00')price.value='';if(use&&(!price||!Number(price.value)))use.value='';return r;};
- var v=document.querySelector('.settings-version');if(v)v.textContent='v1.7.20';
+ var v=document.querySelector('.settings-version');if(v)v.textContent='v1.7.36';
 })();
 </script>
 
@@ -10081,12 +10089,12 @@ input, textarea, button, .nav-item{ font-family: inherit; }
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',enforceBlankGift,{once:true});
   else enforceBlankGift();
-  var version=document.querySelector('.settings-version');if(version)version.textContent='v1.7.30';
+  var version=document.querySelector('.settings-version');if(version)version.textContent='v1.7.36';
 })();
 </script>
 
 <script id="v1720-clear-dedup-version">
-(function(){var v=document.querySelector('.settings-version');if(v)v.textContent='v1.7.30';})();
+(function(){var v=document.querySelector('.settings-version');if(v)v.textContent='v1.7.36';})();
 </script>
 
 <script id="v1725-manual-price-priority">
@@ -10101,7 +10109,7 @@ document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)r
  if(t.closest('#autoCalculateOrderAmount')){manualLock=false;lockedPrice='';window.manualPriceTouched=false;}
 },true);
 var oldOpen=window.openForm;window.openForm=function(){manualLock=false;lockedPrice='';if(typeof oldOpen==='function')return oldOpen.apply(this,arguments);};
-var v=document.querySelector('.settings-version');if(v)v.textContent='v1.7.30';
+var v=document.querySelector('.settings-version');if(v)v.textContent='v1.7.36';
 
 })();
 
@@ -10116,7 +10124,7 @@ var v=document.querySelector('.settings-version');if(v)v.textContent='v1.7.30';
   if(!oldId)return;
   var account=Array.isArray(prepayAccounts)?prepayAccounts.find(function(a){return a&&String(a.clientId)===oldId;}):null;
   if(!account){toast('找不到这个预存单主');return;}
-  var nextId=await uiRenamePrepayClientPrompt(oldId);
+  var nextId=window.prompt('请输入新的单主ID',oldId);
   if(nextId===null)return;
   nextId=String(nextId).trim();
   if(!nextId){toast('单主ID不能为空');return;}
@@ -10163,12 +10171,8 @@ var v=document.querySelector('.settings-version');if(v)v.textContent='v1.7.30';
    toast('修改失败，原数据已恢复');
   }
  };
- var v=document.querySelector('.settings-version');if(v)v.textContent='v1.7.31';
+ var v=document.querySelector('.settings-version');if(v)v.textContent='v1.7.36';
 })();
-</script>
-
-<script id="v1734-prepay-client-id-custom-prompt">
-(function(){var v=document.querySelector('.settings-version');if(v)v.textContent='v1.7.34';})();
 </script>
 
 </body>
