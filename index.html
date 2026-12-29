@@ -462,6 +462,7 @@ input, textarea{ -webkit-user-select: text; user-select: text; color-scheme: lig
 .prepay-log .pl-note-inline{ color:var(--text-light); font-size:10px; font-weight:500; max-width:110px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .prepay-log.deduct .pl-amount{ color:var(--pink-600); }
 .prepay-log.recharge .pl-amount, .prepay-log.refund .pl-amount{ color:var(--green); }
+.prepay-history-more{display:block;width:100%;margin:8px 0 2px;padding:7px 10px;border:0;border-radius:8px;background:var(--ui-surface-soft);color:var(--pink-700);font:inherit;font-size:12px;text-align:center;cursor:pointer;}
 .prepay-empty{
   background: var(--card-bg); border-radius:var(--radius-lg); padding:36px 20px;
   text-align:center; color:var(--text-sub); box-shadow:var(--shadow-sm);
@@ -7061,6 +7062,12 @@ function getCumulativePrepayTotal() {
   return Math.round((actualRecharge+giftTotal-actualRefund)*100)/100;
 }
 
+function togglePrepayHistoryAll(clientId) {
+  window._prepayHistoryAll = window._prepayHistoryAll || Object.create(null);
+  window._prepayHistoryAll[clientId] = !window._prepayHistoryAll[clientId];
+  renderPrepay();
+}
+
 function renderPrepay() {
   const list = $('prepayList');
   const totalEl = $('prepayTotal');
@@ -7097,7 +7104,10 @@ function renderPrepay() {
   }
 
   list.innerHTML = accounts.map(function (a) {
-    const logs = prepayLedger.filter(function (l) { return l.clientId === a.clientId; }).slice(0, 10);
+    const allLogs = prepayLedger.filter(function (l) { return l.clientId === a.clientId; });
+    window._prepayHistoryAll = window._prepayHistoryAll || Object.create(null);
+    const showAllLogs = !!window._prepayHistoryAll[a.clientId];
+    const logs = showAllLogs ? allLogs : allLogs.slice(0, 10);
     /* 单独状态优先；一键操作只是批量写入这些单独状态。 */
     const collapsed = isPrepayHistoryCollapsed(a.clientId);
     const history = logs.length ? (
@@ -7132,7 +7142,11 @@ function renderPrepay() {
           '<div class="pl-note">' + escapeHtml(dateText + ' · ' + label) + rechargeDetail + '</div>' +
           '<div class="pl-amount">' + amountText + (noteText ? '<span class="pl-note-inline">' + escapeHtml(noteText) + '</span>' : '') + '</div>' +
           '</div>' + actions + '</div>';
-      }).join('') + '</div>'
+      }).join('') +
+      (allLogs.length > 10
+        ? '<button type="button" class="prepay-history-more" onclick="togglePrepayHistoryAll(\'' + escapeHtml(a.clientId) + '\')">' + (showAllLogs ? '收起较早记录' : '查看全部（共 ' + allLogs.length + ' 条）') + '</button>'
+        : '') +
+      '</div>'
     ) : '';
 
     return '<div class="prepay-card'+(a.archived?' archived':'')+(a.refunded?' refunded':'')+'">' +
